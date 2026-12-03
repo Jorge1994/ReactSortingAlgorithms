@@ -34,10 +34,6 @@
   }
 }
 
-.animation-delay-2000 {
-  animation-delay: 2s;
-}
-
 .slider {
   --slider-thumb: linear-gradient(45deg, #3b82f6, #1d4ed8);
 }

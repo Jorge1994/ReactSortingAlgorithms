@@ -2,8 +2,8 @@ export function Footer() {
   return (
     <footer className="relative overflow-hidden bg-slate-900">
       {/* Decorative elements only - no background gradient */}
-      <div className="absolute top-0 left-1/4 w-48 h-48 bg-orange-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-pulse"></div>
-      <div className="absolute top-0 right-1/4 w-32 h-32 bg-red-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-pulse animation-delay-2000"></div>
+      <div className="absolute top-0 left-1/4 w-48 h-48 bg-orange-500 rounded-full mix-blend-multiply filter blur-xl opacity-20"></div>
+      <div className="absolute top-0 right-1/4 w-32 h-32 bg-red-500 rounded-full mix-blend-multiply filter blur-xl opacity-20"></div>
       
       <div className="relative w-full px-6 py-16 text-white">
         {/* Main footer content */}
@@ -50,15 +50,15 @@ export function Footer() {
           
           <div className="flex flex-wrap justify-center items-center gap-6 text-sm text-slate-400">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
+              <span className="w-2 h-2 bg-emerald-400 rounded-full"></span>
               <span>Open Source</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></span>
+              <span className="w-2 h-2 bg-blue-400 rounded-full"></span>
               <span>Educational Purpose</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></span>
+              <span className="w-2 h-2 bg-purple-400 rounded-full"></span>
               <span>Free to Use</span>
             </div>
           </div>

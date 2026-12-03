@@ -85,13 +85,7 @@ export function ComparisonPage() {
       {/* Comparison Table */}
       <section className="py-16 px-6">
         <div className="max-w-[95vw] mx-auto">
-          <motion.div
-            className="bg-slate-800 rounded-2xl overflow-hidden shadow-2xl border border-slate-700"
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-            variants={fadeInUp}
-          >
+          <div className="bg-slate-800 rounded-2xl overflow-hidden shadow-2xl border border-slate-700">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead className="bg-gradient-to-r from-slate-700 to-slate-600">
@@ -140,18 +134,14 @@ export function ComparisonPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {algorithms.map((algorithm, index) => {
+                  {algorithms.map(algorithm => {
                     const info = algorithmInfoRegistry[algorithm];
                     const { complexity } = info;
                     
                     return (
-                      <motion.tr
+                      <tr
                         key={algorithm}
                         className="border-b border-slate-700 hover:bg-slate-700/50 transition-colors duration-200"
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.4, delay: index * 0.05 }}
                       >
                         <td className="px-6 py-4 text-center">
                           <div className="flex items-center justify-center gap-3">
@@ -211,13 +201,13 @@ export function ComparisonPage() {
                             {info?.online ? '✓ Yes' : '✗ No'}
                           </span>
                         </td>
-                      </motion.tr>
+                      </tr>
                     );
                   })}
                 </tbody>
               </table>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 

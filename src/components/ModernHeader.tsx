@@ -19,10 +19,10 @@ export function ModernHeader({ currentAlgorithm, onAlgorithmChange }: ModernHead
 
   return (
     <header className="relative bg-gradient-to-r from-slate-800 via-slate-900 to-slate-800 text-white border-b border-slate-700">
-      {/* Animated background pattern */}
+      {/* Background pattern */}
       <div className="absolute inset-0 opacity-10 overflow-hidden">
-        <div className="absolute top-0 left-1/4 w-72 h-72 bg-orange-500 rounded-full mix-blend-multiply filter blur-xl animate-pulse"></div>
-        <div className="absolute top-0 right-1/4 w-72 h-72 bg-red-500 rounded-full mix-blend-multiply filter blur-xl animate-pulse animation-delay-2000"></div>
+        <div className="absolute top-0 left-1/4 w-72 h-72 bg-orange-500 rounded-full mix-blend-multiply filter blur-xl"></div>
+        <div className="absolute top-0 right-1/4 w-72 h-72 bg-red-500 rounded-full mix-blend-multiply filter blur-xl"></div>
       </div>
       
       <div className="relative">

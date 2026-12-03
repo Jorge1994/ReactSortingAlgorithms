@@ -46,7 +46,7 @@ export function CombinedControls({
   const playbackLabel = isPlaying ? 'Pause animation' : isCompleted ? 'Replay animation' : 'Play animation';
 
   return (
-    <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/20 shadow-lg">
+    <div className="bg-white/10 rounded-2xl p-3 border border-white/20 shadow-lg">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Array Controls Section */}
         <div className="space-y-6">
@@ -56,7 +56,7 @@ export function CombinedControls({
           </h3>
           
           {/* Array Size Control */}
-          <div className="bg-white/5 backdrop-blur-sm rounded-xl p-4 border border-white/10">
+          <div className="bg-white/5 rounded-xl p-4 border border-white/10">
             <div className="flex items-center justify-between mb-2">
               <label htmlFor="array-size" className="text-sm font-medium text-white flex items-center gap-2">
                 <span className="text-base">📏</span>
@@ -145,7 +145,7 @@ export function CombinedControls({
             Animation Controls
           </h3>
           {/* Speed Control */}
-          <div className="bg-white/5 backdrop-blur-sm rounded-xl p-4 border border-white/10">
+          <div className="bg-white/5 rounded-xl p-4 border border-white/10">
             <div className="flex items-center justify-between mb-2">
               <label htmlFor="animation-speed" className="text-sm font-medium text-white flex items-center gap-2">
                 <span className="text-base" aria-hidden="true">⚡</span>
@@ -178,14 +178,14 @@ export function CombinedControls({
           </div>
 
           {/* Main Controls */}
-          <div className="bg-white/5 backdrop-blur-sm rounded-xl p-4 border border-white/10">
+          <div className="bg-white/5 rounded-xl p-4 border border-white/10">
             <div className="flex items-center justify-center gap-3">
               <button
                 onClick={onPrev}
                 aria-label="Previous step"
                 title="Previous step"
                 disabled={!canPlayPrev}
-                className="flex items-center justify-center w-12 h-12 rounded-lg bg-[#1a1a1a] backdrop-blur-sm border border-transparent text-slate-300 hover:text-white hover:border-white/30 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200"
+                className="flex items-center justify-center w-12 h-12 rounded-lg bg-[#1a1a1a] border border-transparent text-slate-300 hover:text-white hover:border-white/30 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200"
               >
                 <span className="text-xl">⏮️</span>
               </button>
@@ -204,7 +204,7 @@ export function CombinedControls({
                 aria-label="Next step"
                 title="Next step"
                 disabled={!canPlayNext}
-                className="flex items-center justify-center w-12 h-12 rounded-lg bg-[#1a1a1a] backdrop-blur-sm border border-transparent text-slate-300 hover:text-white hover:border-white/30 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200"
+                className="flex items-center justify-center w-12 h-12 rounded-lg bg-[#1a1a1a] border border-transparent text-slate-300 hover:text-white hover:border-white/30 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200"
               >
                 <span className="text-xl">⏭️</span>
               </button>
@@ -215,7 +215,7 @@ export function CombinedControls({
                 onClick={onReset}
                 aria-label="Reset animation"
                 title="Reset animation"
-                className="flex items-center justify-center w-12 h-12 rounded-lg bg-[#1a1a1a] backdrop-blur-sm border border-transparent text-orange-400 hover:text-orange-300 hover:border-orange-400/30 transition-all duration-200"
+                className="flex items-center justify-center w-12 h-12 rounded-lg bg-[#1a1a1a] border border-transparent text-orange-400 hover:text-orange-300 hover:border-orange-400/30 transition-all duration-200"
               >
                 <span className="text-xl">🔄</span>
               </button>

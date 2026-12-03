@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import type { AlgorithmKey } from '../algorithms/registry';
 import { algorithmInfoRegistry } from '../algorithms/infoRegistry';
 import { getAlgorithmIcon } from '../utils/algorithmIcons';
@@ -19,14 +20,45 @@ const staggerContainer = {
   }
 };
 
+const previewBars = [
+  { colors: 'bg-gradient-to-t from-orange-500 to-red-500', heights: [30, 70, 40, 50, 25, 25] },
+  { colors: 'bg-gradient-to-t from-blue-500 to-purple-500', heights: [70, 30, 60, 70, 35, 35] },
+  { colors: 'bg-gradient-to-t from-green-500 to-teal-500', heights: [40, 50, 30, 40, 45, 45] },
+  { colors: 'bg-gradient-to-t from-yellow-500 to-amber-500', heights: [50, 40, 70, 30, 50, 50] },
+  { colors: 'bg-gradient-to-t from-pink-500 to-rose-500', heights: [60, 60, 50, 60, 55, 55] },
+  { colors: 'bg-gradient-to-t from-purple-500 to-indigo-500', heights: [35, 65, 35, 55, 60, 60] },
+  { colors: 'bg-gradient-to-t from-cyan-500 to-blue-500', heights: [55, 35, 65, 45, 65, 65] },
+  { colors: 'bg-gradient-to-t from-red-500 to-pink-500', heights: [45, 55, 45, 35, 70, 70] },
+  { colors: 'bg-gradient-to-t from-emerald-500 to-green-500', heights: [25, 75, 45, 55, 75, 75] },
+  { colors: 'bg-gradient-to-t from-amber-500 to-orange-500', heights: [65, 25, 55, 45, 80, 80] },
+].map(({ colors, heights }) => ({ colors, scales: heights.map(height => height / 80) }));
+
+function SortingPreview() {
+  const preview = useRef<HTMLDivElement>(null);
+  const isVisible = useInView(preview);
+  const reducedMotion = useReducedMotion();
+  const animateBars = isVisible && !reducedMotion;
+
+  return (
+    <div className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-8 shadow-2xl">
+      <div ref={preview} className="flex items-end justify-evenly gap-4 h-32 px-3 py-4 bg-slate-900 rounded-lg overflow-hidden" aria-hidden="true">
+        {previewBars.map(({ colors, scales }, index) => (
+          <motion.div
+            key={colors}
+            className={colors + " h-20 w-4 origin-bottom rounded-t"}
+            initial={false}
+            animate={{ scaleY: animateBars ? scales : scales[scales.length - 1] }}
+            transition={animateBars
+              ? { duration: 8, delay: index * 0.2, repeat: Infinity, repeatDelay: 2, ease: 'easeInOut' }
+              : { duration: 0 }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function LandingPage() {
-  const { scrollY } = useScroll();
-  
-  // Parallax effects
-  const heroY = useTransform(scrollY, [0, 500], [0, -150]);
-  // Removed heroOpacity to prevent background color changing effect
-
-
   // All algorithms organized by categories
   const algorithmCategories = [
     {
@@ -69,16 +101,15 @@ export function LandingPage() {
   return (
     <div className="min-h-screen bg-slate-900 text-white">
       {/* Hero Section */}
-      <motion.section 
+      <section
         className="relative min-h-screen flex items-center justify-center overflow-hidden bg-slate-900"
-        style={{ y: heroY }}
         data-section="0"
       >
-        {/* Animated background */}
+        {/* Background */}
         <div className="absolute inset-0">
-          <div className="absolute top-20 left-20 w-72 h-72 bg-orange-500/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute bottom-20 right-20 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-purple-500/10 rounded-full blur-3xl animate-pulse delay-2000"></div>
+          <div className="absolute top-20 left-20 w-72 h-72 bg-orange-500/20 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-20 right-20 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl"></div>
+          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-purple-500/10 rounded-full blur-3xl"></div>
         </div>
 
         <div className="relative z-10 text-center px-6 max-w-6xl mx-auto">
@@ -123,7 +154,7 @@ export function LandingPage() {
             transition={{ duration: 0.6, delay: 0.9 }}
           >
             <button
-              onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })}
+              onClick={() => document.getElementById('about')?.scrollIntoView()}
               className="px-8 py-4 bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 rounded-xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
             >
               Explore Platform
@@ -141,7 +172,7 @@ export function LandingPage() {
             <div className="w-1 h-3 bg-slate-400 rounded-full mt-2"></div>
           </div>
         </motion.div>
-      </motion.section>
+      </section>
 
       {/* About Section */}
       <section id="about" className="py-24 px-6 bg-slate-900" data-section="1">
@@ -206,59 +237,7 @@ export function LandingPage() {
               variants={fadeInUp}
               className="relative"
             >
-              <div className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-8 shadow-2xl">
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <div className="relative h-32 px-2 py-4 bg-slate-900 rounded-lg overflow-hidden">
-                      <div className="flex items-end justify-center h-full">
-                        <div className="flex items-end gap-4 w-full justify-evenly px-1">
-                          {/* 10 barras animadas com sorting final e pausa - largura otimizada */}
-                          <motion.div className="bg-gradient-to-t from-orange-500 to-red-500 rounded-t w-4"
-                            animate={{ height: [30, 70, 40, 50, 25, 25] }}
-                            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", repeatDelay: 2 }}
-                          />
-                          <motion.div className="bg-gradient-to-t from-blue-500 to-purple-500 rounded-t w-4"
-                            animate={{ height: [70, 30, 60, 70, 35, 35] }}
-                            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 0.2, repeatDelay: 2 }}
-                          />
-                          <motion.div className="bg-gradient-to-t from-green-500 to-teal-500 rounded-t w-4"
-                            animate={{ height: [40, 50, 30, 40, 45, 45] }}
-                            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 0.4, repeatDelay: 2 }}
-                          />
-                          <motion.div className="bg-gradient-to-t from-yellow-500 to-amber-500 rounded-t w-4"
-                            animate={{ height: [50, 40, 70, 30, 50, 50] }}
-                            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 0.6, repeatDelay: 2 }}
-                          />
-                          <motion.div className="bg-gradient-to-t from-pink-500 to-rose-500 rounded-t w-4"
-                            animate={{ height: [60, 60, 50, 60, 55, 55] }}
-                            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 0.8, repeatDelay: 2 }}
-                          />
-                          <motion.div className="bg-gradient-to-t from-purple-500 to-indigo-500 rounded-t w-4"
-                            animate={{ height: [35, 65, 35, 55, 60, 60] }}
-                            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1.0, repeatDelay: 2 }}
-                          />
-                          <motion.div className="bg-gradient-to-t from-cyan-500 to-blue-500 rounded-t w-4"
-                            animate={{ height: [55, 35, 65, 45, 65, 65] }}
-                            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1.2, repeatDelay: 2 }}
-                          />
-                          <motion.div className="bg-gradient-to-t from-red-500 to-pink-500 rounded-t w-4"
-                            animate={{ height: [45, 55, 45, 35, 70, 70] }}
-                            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1.4, repeatDelay: 2 }}
-                          />
-                          <motion.div className="bg-gradient-to-t from-emerald-500 to-green-500 rounded-t w-4"
-                            animate={{ height: [25, 75, 45, 55, 75, 75] }}
-                            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1.6, repeatDelay: 2 }}
-                          />
-                          <motion.div className="bg-gradient-to-t from-amber-500 to-orange-500 rounded-t w-4"
-                            animate={{ height: [65, 25, 55, 45, 80, 80] }}
-                            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1.8, repeatDelay: 2 }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <SortingPreview />
             </motion.div>
           </motion.div>
         </div>
@@ -312,7 +291,7 @@ export function LandingPage() {
                     <Link
                       key={algorithmKey}
                       to={`/visualize/${algorithmKey}`}
-                      className="group relative overflow-hidden bg-gradient-to-br from-slate-700/60 to-slate-800/60 backdrop-blur-sm border border-slate-600/50 rounded-2xl p-6 hover:border-orange-500/60 hover:shadow-lg hover:shadow-orange-500/20 transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1"
+                      className="group relative overflow-hidden bg-gradient-to-br from-slate-700/60 to-slate-800/60 border border-slate-600/50 rounded-2xl p-6 hover:border-orange-500/60 hover:shadow-lg hover:shadow-orange-500/20 transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1"
                     >
                       {/* Background gradient animation */}
                       <div className="absolute inset-0 bg-gradient-to-br from-orange-500/0 to-red-500/0 group-hover:from-orange-500/10 group-hover:to-red-500/5 transition-all duration-500 rounded-2xl"></div>
@@ -367,7 +346,7 @@ export function LandingPage() {
           >
             <motion.div
               variants={fadeInUp}
-              className="group relative overflow-hidden bg-gradient-to-br from-orange-600/20 to-red-600/20 backdrop-blur-sm border border-orange-500/30 rounded-2xl p-8 hover:border-orange-400/50 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-orange-500/10"
+              className="group relative overflow-hidden bg-gradient-to-br from-orange-600/20 to-red-600/20 border border-orange-500/30 rounded-2xl p-8 hover:border-orange-400/50 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-orange-500/10"
             >
               {/* Background gradient animation */}
               <div className="absolute inset-0 bg-gradient-to-br from-orange-500/0 to-red-500/0 group-hover:from-orange-500/5 group-hover:to-red-500/5 transition-all duration-500 rounded-2xl"></div>
@@ -395,7 +374,7 @@ export function LandingPage() {
 
             <motion.div
               variants={fadeInUp}
-              className="group relative overflow-hidden bg-gradient-to-br from-blue-600/20 to-purple-600/20 backdrop-blur-sm border border-blue-500/30 rounded-2xl p-8 hover:border-blue-400/50 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-500/10"
+              className="group relative overflow-hidden bg-gradient-to-br from-blue-600/20 to-purple-600/20 border border-blue-500/30 rounded-2xl p-8 hover:border-blue-400/50 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-500/10"
             >
               {/* Background gradient animation */}
               <div className="absolute inset-0 bg-gradient-to-br from-blue-500/0 to-purple-500/0 group-hover:from-blue-500/5 group-hover:to-purple-500/5 transition-all duration-500 rounded-2xl"></div>

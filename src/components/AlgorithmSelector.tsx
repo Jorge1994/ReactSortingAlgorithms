@@ -62,7 +62,7 @@ export function AlgorithmSelector({ currentAlgorithm, onAlgorithmChange }: Algor
       {/* Current Algorithm Button */}
       <button
         onClick={handleToggleDropdown}
-        className="flex items-center gap-3 px-6 py-3 bg-[#1a1a1a] backdrop-blur-sm border border-white/20 rounded-xl text-white hover:border-[#646cff] transition-all duration-300 group min-w-[280px] sm:min-w-[320px]"
+        className="flex items-center gap-3 px-6 py-3 bg-[#1a1a1a] border border-white/20 rounded-xl text-white hover:border-[#646cff] transition-all duration-300 group min-w-[280px] sm:min-w-[320px]"
       >
   <AlgorithmIcon algorithmKey={currentAlgorithm} />
         <div className="text-left flex-1">
