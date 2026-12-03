@@ -1,59 +1,30 @@
-import { bubbleSortImplementations } from "./bubbleSortImplementations";
-import { selectionSortImplementations } from "./selectionSortImplementations";
-import { insertionSortImplementations } from "./insertionSortImplementations";
-import { mergeSortImplementations } from "./mergeSortImplementations";
-import { countingSortImplementations } from "./countingSortImplementations";
-import { radixSortImplementations } from "./radixSortImplementations";
-import { quickSortImplementations } from "./quickSortImplementations";
-import { gnomeSortImplementations } from "./gnomeSortImplementations";
-import { heapSortImplementations } from "./heapSortImplementations";
-import { cocktailSortImplementations } from "./cocktailSortImplementations";
-import { bogoSortImplementations } from "./bogoSortImplementations";
-import { stoogeSortImplementations } from "./stoogeSortImplementations";
-import { oddEvenSortImplementations } from "./oddEvenSortImplementations";
-import { pancakeSortImplementations } from "./pancakeSortImplementations";
-import { shellSortImplementations } from "./shellSortImplementations";
-import { combSortImplementations } from "./combSortImplementations";
-import { cycleSortImplementations } from "./cycleSortImplementations";
-import { bitonicSortImplementations } from "./bitonicSortImplementations";
-import { bucketSortImplementations } from "./bucketSortImplementations";
-import { introsortImplementations } from "./introsortImplementations";
-import { timSortImplementations } from "./timSortImplementations";
 import type { AlgorithmImplementations } from "../types/implementations";
 import type { AlgorithmKey } from "../algorithms/registry";
 
-/**
- * Centralized registry for algorithm implementations in different languages
- */
-export const implementationsRegistry: Record<AlgorithmKey, AlgorithmImplementations> = {
-  "bubble-sort": bubbleSortImplementations,
-  "selection-sort": selectionSortImplementations,
-  "insertion-sort": insertionSortImplementations,
-  "merge-sort": mergeSortImplementations,
-  "counting-sort": countingSortImplementations,
-  "radix-sort": radixSortImplementations,
-  "quick-sort": quickSortImplementations,
-  "gnome-sort": gnomeSortImplementations,
-  "heap-sort": heapSortImplementations,
-  "cocktail-sort": cocktailSortImplementations,
-  "odd-even-sort": oddEvenSortImplementations,
-  "bogo-sort": bogoSortImplementations,
-  "stooge-sort": stoogeSortImplementations,
-  "pancake-sort": pancakeSortImplementations,
-  "shell-sort": shellSortImplementations,
-  "comb-sort": combSortImplementations,
-  "cycle-sort": cycleSortImplementations,
-  "bitonic-sort": bitonicSortImplementations,
-  "bucket-sort": bucketSortImplementations,
-  "introsort": introsortImplementations,
-  "tim-sort": timSortImplementations,
-} as const;
-
-/**
- * Get algorithm implementations by algorithm key
- */
-export const getImplementations = (
-  algorithmKey: AlgorithmKey
-): AlgorithmImplementations => {
-  return implementationsRegistry[algorithmKey];
+const implementationLoaders: Record<AlgorithmKey, () => Promise<AlgorithmImplementations>> = {
+  "bubble-sort": () => import("./bubbleSortImplementations").then(module => module.bubbleSortImplementations),
+  "selection-sort": () => import("./selectionSortImplementations").then(module => module.selectionSortImplementations),
+  "insertion-sort": () => import("./insertionSortImplementations").then(module => module.insertionSortImplementations),
+  "merge-sort": () => import("./mergeSortImplementations").then(module => module.mergeSortImplementations),
+  "counting-sort": () => import("./countingSortImplementations").then(module => module.countingSortImplementations),
+  "radix-sort": () => import("./radixSortImplementations").then(module => module.radixSortImplementations),
+  "quick-sort": () => import("./quickSortImplementations").then(module => module.quickSortImplementations),
+  "gnome-sort": () => import("./gnomeSortImplementations").then(module => module.gnomeSortImplementations),
+  "heap-sort": () => import("./heapSortImplementations").then(module => module.heapSortImplementations),
+  "cocktail-sort": () => import("./cocktailSortImplementations").then(module => module.cocktailSortImplementations),
+  "odd-even-sort": () => import("./oddEvenSortImplementations").then(module => module.oddEvenSortImplementations),
+  "bogo-sort": () => import("./bogoSortImplementations").then(module => module.bogoSortImplementations),
+  "stooge-sort": () => import("./stoogeSortImplementations").then(module => module.stoogeSortImplementations),
+  "pancake-sort": () => import("./pancakeSortImplementations").then(module => module.pancakeSortImplementations),
+  "shell-sort": () => import("./shellSortImplementations").then(module => module.shellSortImplementations),
+  "comb-sort": () => import("./combSortImplementations").then(module => module.combSortImplementations),
+  "cycle-sort": () => import("./cycleSortImplementations").then(module => module.cycleSortImplementations),
+  "bitonic-sort": () => import("./bitonicSortImplementations").then(module => module.bitonicSortImplementations),
+  "bucket-sort": () => import("./bucketSortImplementations").then(module => module.bucketSortImplementations),
+  "introsort": () => import("./introsortImplementations").then(module => module.introsortImplementations),
+  "tim-sort": () => import("./timSortImplementations").then(module => module.timSortImplementations),
 };
+
+export function getImplementations(algorithmKey: AlgorithmKey) {
+  return implementationLoaders[algorithmKey]();
+}

@@ -1,13 +1,12 @@
 import type { SortStep } from '../../types';
 import { createSortingAlgorithm } from './templateAlgorithm';
-
-const allowedSizes = [16, 32, 64];
+import { bitonicArraySizes } from '../visualizationOptions';
 
 const bitonicSortFunction = (arr: number[]): SortStep[] => {
   const steps: SortStep[] = [];
   const n = arr.length;
 
-  if (!allowedSizes.includes(n)) {
+  if (!bitonicArraySizes.some(size => size === n)) {
     // Return a single informative step if the size is invalid for Bitonic Sort
     steps.push({
       type: 'highlight',
@@ -16,7 +15,7 @@ const bitonicSortFunction = (arr: number[]): SortStep[] => {
       metadata: {
         comparisons: 0,
         swaps: 0,
-        currentPhase: `Bitonic sort requires size ${allowedSizes.join(', ')}. Received ${n}.`
+        currentPhase: `Bitonic sort requires size ${bitonicArraySizes.join(', ')}. Received ${n}.`
       }
     });
     return steps;

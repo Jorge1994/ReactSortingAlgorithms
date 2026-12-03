@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import type { SortStep } from '../types';
+import type { SortStepDetails } from '../types';
 import { VisualizerTemplate } from './VisualizerTemplate';
 
 interface ElementPosition {
@@ -16,43 +16,15 @@ interface ElementPosition {
 
 interface BucketSortVisualizerProps {
   displayArray: number[];
-  steps: SortStep[];
+  steps: SortStepDetails[];
   currentStep: number;
-  isPlaying: boolean;
-  speed: number;
-  onPlay: () => void;
-  onPause: () => void;
-  onNext: () => void;
-  onPrev: () => void;
-  onReset: () => void;
-  canPlayNext: boolean;
-  canPlayPrev: boolean;
-  onSpeedChange: (speed: number) => void;
 }
 
 export function BucketSortVisualizer({ 
   displayArray,
   steps,
   currentStep,
-  isPlaying,
-  speed,
-  onPlay,
-  onPause,
-  onNext,
-  onPrev,
-  onReset,
-  canPlayNext,
-  canPlayPrev,
-  onSpeedChange
 }: BucketSortVisualizerProps) {
-  const timeoutsRef = useRef<Set<number>>(new Set());
-  
-  // Helper to clear all timeouts
-  const clearAllTimeouts = () => {
-    timeoutsRef.current.forEach(id => clearTimeout(id));
-    timeoutsRef.current.clear();
-  };
-  
   // State for element positions and animations
   const [originalArrayElements, setOriginalArrayElements] = useState<ElementPosition[]>([]);
   const [bucketElements, setBucketElements] = useState<ElementPosition[][]>([]);
@@ -322,7 +294,7 @@ export function BucketSortVisualizer({
       
     } else if (operationType === 'concatenate') {
       // During concatenation, elements should move from buckets back to array progressively
-      const currentArray = currentStepData?.array || [];
+      const currentArray = displayArray;
       const buckets = currentStepData?.metadata?.buckets || [];
       const currentPhase = currentStepData?.metadata?.currentPhase || '';
       
@@ -452,19 +424,6 @@ export function BucketSortVisualizer({
   const currentPhase = currentStepData?.metadata?.currentPhase || '';
   const operationType = currentStepData?.metadata?.operationType || 'distribute';
 
-  const resetArray = () => {
-    // Cancel any pending timeouts
-    clearAllTimeouts();
-    
-    // Reset all bucket and element state first
-    setBucketElements([]);
-    setNumBuckets(0);
-    setOriginalArrayElements([]);
-    
-    // Use the parent's reset function
-    onReset();
-  };
-
   const getElementColor = (element: ElementPosition) => {
     if (element.isHighlighted) return '#3B82F6'; // Blue - highlighted/being moved to bucket
     if (element.isMoving) return '#3B82F6'; // Blue - moving
@@ -480,18 +439,7 @@ export function BucketSortVisualizer({
       currentStepData={currentStepData}
       currentStep={currentStep}
       totalSteps={steps.length}
-      isPlaying={isPlaying}
-      speed={speed}
-      onPlay={onPlay}
-      onPause={onPause}
-      onNext={onNext}
-      onPrev={onPrev}
-      onReset={resetArray}
-      canPlayNext={canPlayNext}
-      canPlayPrev={canPlayPrev}
-      onSpeedChange={onSpeedChange}
       showColorLegend={false}
-      showAnimationControls={false}
       showComparisonsAndSwaps={false}
     >
       <div className="space-y-6">

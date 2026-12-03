@@ -1,3 +1,4 @@
+import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { AlgorithmKey } from '../algorithms/registry';
 import { getAlgorithm } from '../algorithms/registry';
@@ -10,17 +11,11 @@ interface ModernHeaderProps {
 }
 
 export function ModernHeader({ currentAlgorithm, onAlgorithmChange }: ModernHeaderProps) {
-  // Function to scroll to top when navigating
-  const handleNavigation = () => {
-    const originalScrollBehavior = document.documentElement.style.scrollBehavior;
-    document.documentElement.style.scrollBehavior = 'auto';
-    window.scrollTo(0, 0);
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-    setTimeout(() => {
-      document.documentElement.style.scrollBehavior = originalScrollBehavior;
-    }, 100);
-  };
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuId = useId();
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  const closeMenu = () => setIsMenuOpen(false);
 
   return (
     <header className="relative bg-gradient-to-r from-slate-800 via-slate-900 to-slate-800 text-white border-b border-slate-700">
@@ -32,11 +27,19 @@ export function ModernHeader({ currentAlgorithm, onAlgorithmChange }: ModernHead
       
       <div className="relative">
         {/* Top Navigation Bar */}
-        <div className="flex items-center justify-between px-6 py-4 h-20 border-b border-slate-700/50">
+        <div
+          className="relative flex items-center justify-between px-6 py-4 h-20 border-b border-slate-700/50"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && isMenuOpen && menuButton.current?.offsetWidth) {
+              setIsMenuOpen(false);
+              menuButton.current.focus();
+            }
+          }}
+        >
           {/* Logo and Home Link */}
           <Link 
             to="/"
-            onClick={handleNavigation}
+            onClick={closeMenu}
             className="flex items-center gap-3 hover:opacity-80 transition-opacity duration-200"
           >
             <img 
@@ -46,37 +49,48 @@ export function ModernHeader({ currentAlgorithm, onAlgorithmChange }: ModernHead
             />
           </Link>
 
-          {/* Navigation Links */}
-          <nav className="hidden md:flex items-center gap-6">
+          <button
+            ref={menuButton}
+            type="button"
+            className="md:hidden p-2 text-slate-300 hover:text-white"
+            aria-label="Toggle navigation"
+            aria-expanded={isMenuOpen}
+            aria-controls={menuId}
+            onClick={() => setIsMenuOpen(open => !open)}
+          >
+            <svg aria-hidden="true" className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={isMenuOpen ? 'M6 6l12 12M18 6L6 18' : 'M4 6h16M4 12h16M4 18h16'} />
+            </svg>
+          </button>
+
+          <nav
+            id={menuId}
+            aria-label="Main navigation"
+            className={`${isMenuOpen ? 'flex' : 'hidden'} absolute inset-x-0 top-full z-30 flex-col gap-4 border-b border-slate-700 bg-slate-900 p-6 md:static md:flex md:flex-row md:items-center md:gap-6 md:border-0 md:bg-transparent md:p-0`}
+          >
             <Link
               to="/comparison"
-              onClick={handleNavigation}
+              onClick={closeMenu}
               className="text-slate-300 hover:text-white transition-colors duration-200 font-medium"
             >
               Comparison
             </Link>
             <Link
               to="/glossary"
-              onClick={handleNavigation}
+              onClick={closeMenu}
               className="text-slate-300 hover:text-white transition-colors duration-200 font-medium"
             >
               Glossary
             </Link>
             <Link
               to={`/algorithm/${currentAlgorithm}`}
-              onClick={handleNavigation}
+              onClick={closeMenu}
               className="px-4 py-2 bg-white text-slate-900 hover:bg-slate-100 rounded-lg font-semibold transition-all duration-200 hover:scale-105 shadow-lg"
             >
               Learn More
             </Link>
           </nav>
 
-          {/* Mobile Menu Button */}
-          <button className="md:hidden p-2 text-slate-400 hover:text-white">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
         </div>
 
         {/* Algorithm Information Section */}

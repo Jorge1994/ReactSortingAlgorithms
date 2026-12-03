@@ -1,12 +1,13 @@
-import { useState, useEffect, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import Prism from 'prismjs';
 // Import CSS for syntax highlighting - using a better dark theme
 import 'prismjs/themes/prism-tomorrow.css';
 // Import language support
 import 'prismjs/components/prism-python';
 import 'prismjs/components/prism-java';
-import 'prismjs/components/prism-clike';
 import type { AlgorithmImplementation } from '../types/implementations';
+
+Prism.manual = true;
 
 interface CodeTabsProps {
   examples: AlgorithmImplementation[];
@@ -15,26 +16,6 @@ interface CodeTabsProps {
 export function CodeTabs({ examples }: CodeTabsProps) {
   const [activeTab, setActiveTab] = useState(0);
   const [copiedStates, setCopiedStates] = useState<{ [key: number]: boolean }>({});
-
-  // Get the language key for Prism.js
-  const getPrismLanguage = (language: string): string => {
-    switch (language.toLowerCase()) {
-      case 'python':
-        return 'python';
-      case 'java':
-        return 'java';
-      case 'javascript':
-        return 'javascript';
-      case 'c++':
-      case 'cpp':
-        return 'cpp';
-      case 'c#':
-      case 'csharp':
-        return 'csharp';
-      default:
-        return 'text';
-    }
-  };
 
   // Format language display (Title casing and special cases)
   const formatLanguageDisplay = (language: string | undefined): string => {
@@ -68,38 +49,9 @@ export function CodeTabs({ examples }: CodeTabsProps) {
     }
   };
 
-  // Get language icon element (tries .svg then falls back to .png)
   const getLanguageIcon = (language: string): ReactNode => {
-    const lang = language.toLowerCase().trim();
-
-    const mapFilename = (l: string) => {
-      if (l === 'c++' || l === 'cpp') return 'cpp';
-      if (l === 'c#' || l === 'csharp') return 'csharp';
-      if (l === 'js' || l === 'javascript') return 'js';
-      if (l === 'ts' || l === 'typescript') return 'typescript';
-      // normalize spaces and non-alphanumeric to hyphen
-      return l.replace(/[^a-z0-9]+/g, '-');
-    };
-
-    const filename = mapFilename(lang);
-    const srcSvg = `/icons/languages/${filename}.svg`;
-    const srcPng = `/icons/languages/${filename}.png`;
-
-    // Return an <img> that will try SVG then PNG
-    return (
-      <img
-        src={srcSvg}
-        alt={`${language} icon`}
-        className="w-5 h-5 object-contain"
-        onError={(e) => {
-          const t = e.currentTarget as HTMLImageElement;
-          if (!t.dataset.retry) {
-            t.dataset.retry = '1';
-            t.src = srcPng;
-          }
-        }}
-      />
-    );
+    const filename = language.toLowerCase() === 'javascript' ? 'js' : language.toLowerCase();
+    return <img src={`/icons/languages/${filename}.png`} alt="" className="w-5 h-5 object-contain" />;
   };
 
   // Copy to clipboard function with feedback
@@ -117,26 +69,13 @@ export function CodeTabs({ examples }: CodeTabsProps) {
     }
   };
 
-  // Highlight code using Prism.js
-  const highlightCode = (code: string, language: string): string => {
-    const prismLang = getPrismLanguage(language);
-    
-    try {
-      if (Prism.languages[prismLang]) {
-        return Prism.highlight(code, Prism.languages[prismLang], prismLang);
-      }
-    } catch (error) {
-      console.warn('Prism highlighting failed:', error);
-    }
-    
-    // Fallback to plain text
-    return code;
-  };
-
-  useEffect(() => {
-    // Re-highlight when tab changes
-    Prism.highlightAll();
-  }, [activeTab]);
+  const { code = '', language = 'text' } = examples[activeTab] ?? {};
+  const prismLanguage = language.toLowerCase();
+  const grammar = Prism.languages[prismLanguage];
+  const highlightedCode = useMemo(
+    () => grammar ? Prism.highlight(code, grammar, prismLanguage) : undefined,
+    [code, grammar, prismLanguage],
+  );
 
   return (
     <div className="w-full">
@@ -190,16 +129,12 @@ export function CodeTabs({ examples }: CodeTabsProps) {
 
       {/* Code Content - direct display without header */}
       <div className="bg-slate-900">
-        <pre className={`language-${getPrismLanguage(examples[activeTab]?.language || '')} m-0 p-4 overflow-x-auto text-sm leading-relaxed`}>
-          <code 
-            className={`language-${getPrismLanguage(examples[activeTab]?.language || '')}`}
-            dangerouslySetInnerHTML={{
-              __html: highlightCode(
-                examples[activeTab]?.code || '', 
-                examples[activeTab]?.language || ''
-              )
-            }}
-          />
+        <pre className={`language-${prismLanguage} m-0 p-4 overflow-x-auto text-sm leading-relaxed`}>
+          {highlightedCode === undefined ? (
+            <code className={`language-${prismLanguage}`}>{code}</code>
+          ) : (
+            <code className={`language-${prismLanguage}`} dangerouslySetInnerHTML={{ __html: highlightedCode }} />
+          )}
         </pre>
       </div>
     </div>

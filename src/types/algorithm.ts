@@ -8,6 +8,7 @@ export interface SortStep {
     comparisons: number;
     swaps: number;
     currentPhase?: string;
+    stopReason?: string;
     executionTime?: number; // in milliseconds
     fromValue?: number; // for move operations
     toPosition?: number; // for move operations
@@ -22,6 +23,8 @@ export interface SortStep {
     operationType?: 'distribute' | 'sort-internal' | 'bucket-sorted' | 'concatenate'; // for bucket sort - operation type
   };
 }
+
+export type SortStepDetails = Omit<SortStep, 'array'>;
 
 export interface AlgorithmComplexity {
   time: {

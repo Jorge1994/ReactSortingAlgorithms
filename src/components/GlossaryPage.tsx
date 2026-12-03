@@ -130,19 +130,6 @@ const technicalTerms: TechnicalTerm[] = [
 ];
 
 export function GlossaryPage() {
-  // Function to scroll to top when navigating
-  const handleNavigation = () => {
-    const originalScrollBehavior = document.documentElement.style.scrollBehavior;
-    document.documentElement.style.scrollBehavior = 'auto';
-    
-    window.scrollTo(0, 0);
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-    
-    setTimeout(() => {
-      document.documentElement.style.scrollBehavior = originalScrollBehavior;
-    }, 100);
-  };
 
   return (
     <div className="min-h-screen bg-slate-900 text-white">
@@ -163,7 +150,6 @@ export function GlossaryPage() {
           >
             <Link
               to="/"
-              onClick={handleNavigation}
               className="inline-flex items-center gap-3 px-6 py-3 bg-slate-800/80 backdrop-blur-sm border border-slate-600 hover:border-slate-500 rounded-xl text-slate-300 hover:text-white transition-all duration-300 hover:scale-105 hover:bg-slate-700/80 shadow-lg hover:shadow-xl mb-8"
             >
               <span className="text-2xl font-bold">←</span>

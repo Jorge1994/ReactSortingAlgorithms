@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { type AlgorithmKey, getAlgorithm } from '../algorithms/registry';
+import type { AlgorithmKey } from '../algorithms/registry';
+import { algorithmInfoRegistry } from '../algorithms/infoRegistry';
 import { getAlgorithmIcon } from '../utils/algorithmIcons';
 import { Footer } from './Footer';
 
@@ -26,31 +26,6 @@ export function LandingPage() {
   const heroY = useTransform(scrollY, [0, 500], [0, -150]);
   // Removed heroOpacity to prevent background color changing effect
 
-  // Function to scroll to top when navigating
-  const handleNavigation = () => {
-    // Temporarily disable smooth scrolling for immediate effect
-    const originalScrollBehavior = document.documentElement.style.scrollBehavior;
-    document.documentElement.style.scrollBehavior = 'auto';
-    
-    // Multiple scroll methods to ensure it works
-    window.scrollTo(0, 0);
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-    
-    // Restore smooth scrolling after navigation
-    setTimeout(() => {
-      document.documentElement.style.scrollBehavior = originalScrollBehavior;
-    }, 100);
-  };
-
-  useEffect(() => {
-    const handleScroll = () => {
-      // Optional: Add scroll-based interactions here
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   // All algorithms organized by categories
   const algorithmCategories = [
@@ -337,7 +312,6 @@ export function LandingPage() {
                     <Link
                       key={algorithmKey}
                       to={`/visualize/${algorithmKey}`}
-                      onClick={handleNavigation}
                       className="group relative overflow-hidden bg-gradient-to-br from-slate-700/60 to-slate-800/60 backdrop-blur-sm border border-slate-600/50 rounded-2xl p-6 hover:border-orange-500/60 hover:shadow-lg hover:shadow-orange-500/20 transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1"
                     >
                       {/* Background gradient animation */}
@@ -349,7 +323,7 @@ export function LandingPage() {
                           {getAlgorithmIcon(algorithmKey)}
                         </div>
                         <div className="text-sm font-semibold text-amber-100 group-hover:text-orange-200 transition-colors duration-300 leading-tight">
-                          {getAlgorithm(algorithmKey).name}
+                          {algorithmInfoRegistry[algorithmKey].name}
                         </div>
                       </div>
 
@@ -411,7 +385,6 @@ export function LandingPage() {
                 </p>
                 <Link
                   to="/comparison"
-                  onClick={handleNavigation}
                   className="inline-flex items-center gap-2 px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white border border-orange-500/50 hover:border-orange-400 rounded-xl font-semibold transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl"
                 >
                   View Comparison
@@ -440,7 +413,6 @@ export function LandingPage() {
                 </p>
                 <Link
                   to="/glossary"
-                  onClick={handleNavigation}
                   className="inline-flex items-center gap-2 px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white border border-blue-500/50 hover:border-blue-400 rounded-xl font-semibold transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl"
                 >
                   Browse Glossary

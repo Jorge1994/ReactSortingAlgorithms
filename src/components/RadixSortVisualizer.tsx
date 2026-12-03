@@ -1,10 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
-import type { SortStep } from '../types';
+import { useState, useEffect } from 'react';
+import type { SortStepDetails } from '../types';
 import { VisualizerTemplate } from './VisualizerTemplate';
 import CountCard from './CountCard';
 import type { CountCardState } from './CountCard';
 
-interface RadixSortStep extends SortStep {
+interface RadixStepDetails extends SortStepDetails {
   countArray?: number[];
   auxiliaryArray?: number[];
   currentDigit?: number;
@@ -15,46 +15,24 @@ interface RadixSortStep extends SortStep {
 
 interface RadixSortVisualizerProps {
   displayArray: number[];
-  steps: RadixSortStep[];
+  steps: RadixStepDetails[];
   currentStep: number;
-  isPlaying: boolean;
-  speed: number;
-  onPlay: () => void;
-  onPause: () => void;
-  onNext: () => void;
-  onPrev: () => void;
-  onReset: () => void;
-  canPlayNext: boolean;
-  canPlayPrev: boolean;
-  onSpeedChange: (speed: number) => void;
 }
 
 export function RadixSortVisualizer({ 
   displayArray,
   steps,
   currentStep,
-  isPlaying,
-  speed,
-  onPlay,
-  onPause,
-  onNext,
-  onPrev,
-  onReset,
-  canPlayNext,
-  canPlayPrev,
-  onSpeedChange
 }: RadixSortVisualizerProps) {
   const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024);
   
   // Current state for visualization
-  const [currentCountArray, setCurrentCountArray] = useState<number[]>([]);
-  const [currentAuxiliaryArray, setCurrentAuxiliaryArray] = useState<number[]>([]);
-  const [currentPhase, setCurrentPhase] = useState<string>('');
-  const [highlightedIndices, setHighlightedIndices] = useState<number[]>([]);
-  const [currentValue, setCurrentValue] = useState<number | undefined>();
-  const [currentDigit, setCurrentDigit] = useState<number | undefined>();
-  const [digitPosition, setDigitPosition] = useState<number | undefined>();
-  const [countIndex, setCountIndex] = useState<number | undefined>();
+  const step = currentStep > 0 ? steps[currentStep] : undefined;
+  const currentCountArray = step?.countArray ?? [];
+  const currentAuxiliaryArray = step?.auxiliaryArray ?? [];
+  const currentPhase = step?.metadata?.currentPhase ?? '';
+  const highlightedIndices = step?.indices ?? [];
+  const { currentValue, currentDigit, digitPosition, countIndex } = step ?? {};
 
   // Handle window resize
   useEffect(() => {
@@ -62,52 +40,6 @@ export function RadixSortVisualizer({
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
-
-  const updateVisualizationState = useCallback((step: RadixSortStep) => {
-    setCurrentCountArray(step.countArray ? [...step.countArray] : []);
-    setCurrentAuxiliaryArray(step.auxiliaryArray ? [...step.auxiliaryArray] : []);
-    setCurrentPhase(step.metadata?.currentPhase || '');
-    setHighlightedIndices([...step.indices]);
-    setCurrentValue(step.currentValue);
-    setCurrentDigit(step.currentDigit);
-    setDigitPosition(step.digitPosition);
-    setCountIndex(step.countIndex);
-  }, []);
-
-  // Update visualization state when currentStep changes
-  useEffect(() => {
-    if (steps.length > 0 && currentStep < steps.length) {
-      updateVisualizationState(steps[currentStep]);
-    }
-  }, [currentStep, steps, updateVisualizationState]);
-
-  // Reset visualization state when steps are cleared or reset
-  useEffect(() => {
-    if (steps.length === 0 || currentStep === 0) {
-      setCurrentCountArray([]);
-      setCurrentAuxiliaryArray([]);
-      setCurrentPhase('');
-      setHighlightedIndices([]);
-      setCurrentValue(undefined);
-      setCurrentDigit(undefined);
-      setDigitPosition(undefined);
-      setCountIndex(undefined);
-    }
-  }, [steps.length, currentStep]);
-
-  const handleReset = () => {
-    // Clear all visualization state immediately
-    setCurrentCountArray([]);
-    setCurrentAuxiliaryArray([]);
-    setCurrentPhase('');
-    setHighlightedIndices([]);
-    setCurrentValue(undefined);
-    setCurrentDigit(undefined);
-    setDigitPosition(undefined);
-    setCountIndex(undefined);
-    // Call the parent reset function
-    onReset();
-  };
 
   const getElementColor = (index: number, arrayType: 'main' | 'auxiliary') => {
     if (arrayType === 'main' && highlightedIndices.includes(index)) {
@@ -275,19 +207,7 @@ export function RadixSortVisualizer({
       currentStepData={steps[currentStep]}
       currentStep={currentStep}
       totalSteps={steps.length}
-      isPlaying={isPlaying}
-      speed={speed}
-      onPlay={onPlay}
-      onPause={onPause}
-      onNext={onNext}
-      onPrev={onPrev}
-      onReset={handleReset}
-      canPlayNext={canPlayNext}
-      canPlayPrev={canPlayPrev}
-      onSpeedChange={onSpeedChange}
-  showStatistics={true}
       showColorLegend={false}
-      showAnimationControls={false}
   showComparisonsAndSwaps={false}
     >
       <div className="space-y-6">

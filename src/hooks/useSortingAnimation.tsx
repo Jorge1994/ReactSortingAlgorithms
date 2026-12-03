@@ -1,19 +1,22 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { getAlgorithm, type AlgorithmKey } from '../algorithms/registry';
+import { getVisualizationOptions, normalizeArraySize } from '../algorithms/visualizationOptions';
 import { generateRandomArray, generateNearlySortedArray, generateReverseSortedArray } from '../utils/arrayGenerator';
-import type { SortStep } from '../types';
+import { compactSortingSteps } from '../utils/arrayHistory';
+import type { SortStepDetails } from '../types';
+
+const emptySteps: SortStepDetails[] = [];
 
 export interface UseSortingAnimationReturn {
   // State
   array: number[];
-  steps: SortStep[];
+  steps: SortStepDetails[];
   currentStep: number;
-  isAnimating: boolean;
   isPlaying: boolean;
   animationSpeed: number;
-  currentStepData: SortStep;
   displayArray: number[];
   arraySize: number;
+  sizeOptions: ReturnType<typeof getVisualizationOptions>;
   
   // Actions
   generateNewArray: (type?: 'random' | 'nearly-sorted' | 'reverse') => void;
@@ -28,22 +31,22 @@ export interface UseSortingAnimationReturn {
   // Computed values
   canPlayNext: boolean;
   canPlayPrev: boolean;
-  isCompleted: boolean;
 }
 
 export function useSortingAnimation(currentAlgorithm: AlgorithmKey): UseSortingAnimationReturn {
-  const [arraySize, setArraySize] = useState(15);
+  const sizeOptions = getVisualizationOptions(currentAlgorithm);
+  const { defaultSize, minValue, maxValue } = sizeOptions;
   const [array, setArray] = useState<number[]>(() => {
-    const maxValue = (currentAlgorithm === 'counting-sort' || currentAlgorithm === 'bucket-sort') ? 50 : 100;
-    const minValue = (currentAlgorithm === 'counting-sort' || currentAlgorithm === 'bucket-sort') ? 5 : 1;
-    return generateRandomArray(15, minValue, maxValue);
+    return generateRandomArray(defaultSize, minValue, maxValue);
   });
+  const arraySize = array.length;
   const [previousAlgorithm, setPreviousAlgorithm] = useState<AlgorithmKey>(currentAlgorithm);
-  const [steps, setSteps] = useState<SortStep[]>([]);
+  const [run, setRun] = useState<ReturnType<typeof compactSortingSteps>>();
+  const steps = run?.steps ?? emptySteps;
   const [currentStep, setCurrentStep] = useState(0);
-  const [isAnimating, setIsAnimating] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [animationSpeed, setAnimationSpeed] = useState(500);
+  const isCompleted = steps.length > 0 && currentStep === steps.length - 1;
 
   // Auto-play functionality
   useEffect(() => {
@@ -51,43 +54,14 @@ export function useSortingAnimation(currentAlgorithm: AlgorithmKey): UseSortingA
       const timer = setTimeout(() => {
         setCurrentStep(currentStep + 1);
       }, animationSpeed);
-      
       return () => clearTimeout(timer);
-    } else if (currentStep === steps.length - 1) {
+    } else if (isCompleted) {
       setIsPlaying(false);
     }
-  }, [isPlaying, currentStep, steps.length, animationSpeed]);
-
-  // Regenerate array when algorithm changes and has different value constraints
-  useEffect(() => {
-    // Only regenerate if the algorithm actually changed
-    if (currentAlgorithm !== previousAlgorithm) {
-      const needsSpecialLimits = currentAlgorithm === 'counting-sort' || currentAlgorithm === 'bucket-sort';
-      const previousNeedsSpecialLimits = previousAlgorithm === 'counting-sort' || previousAlgorithm === 'bucket-sort';
-      
-      // Regenerate array if switching between algorithms with different constraints
-      if (needsSpecialLimits !== previousNeedsSpecialLimits) {
-        const maxValue = needsSpecialLimits ? 50 : 100;
-        const minValue = needsSpecialLimits ? 5 : 1;
-        const newArray = generateRandomArray(arraySize, minValue, maxValue);
-        setArray(newArray);
-        setSteps([]);
-        setCurrentStep(0);
-        setIsAnimating(false);
-        setIsPlaying(false);
-      }
-      
-      // Update the previous algorithm reference
-      setPreviousAlgorithm(currentAlgorithm);
-    }
-  }, [currentAlgorithm, previousAlgorithm, arraySize]);
+  }, [isPlaying, currentStep, steps.length, animationSpeed, isCompleted]);
 
   const generateNewArray = (type: 'random' | 'nearly-sorted' | 'reverse' = 'random') => {
     let newArray: number[];
-    
-    // For counting sort and bucket sort, limit max value to 50 and set minimum to 5
-    const maxValue = (currentAlgorithm === 'counting-sort' || currentAlgorithm === 'bucket-sort') ? 50 : 100;
-    const minValue = (currentAlgorithm === 'counting-sort' || currentAlgorithm === 'bucket-sort') ? 5 : 1;
     
     switch (type) {
       case 'nearly-sorted':
@@ -101,20 +75,13 @@ export function useSortingAnimation(currentAlgorithm: AlgorithmKey): UseSortingA
     }
     
     setArray(newArray);
-    setSteps([]);
-    setCurrentStep(0);
-    setIsAnimating(false);
-    setIsPlaying(false);
+    reset();
   };
 
   const playAnimation = () => {
-    // If no steps exist, run the algorithm first
     if (steps.length === 0) {
-      const algorithm = getAlgorithm(currentAlgorithm);
-      const sortSteps = algorithm.execute(array);
-      setSteps(sortSteps);
+      setRun(compactSortingSteps(getAlgorithm(currentAlgorithm).execute(array)));
       setCurrentStep(0);
-      setIsAnimating(true);
     }
     setIsPlaying(true);
   };
@@ -136,38 +103,38 @@ export function useSortingAnimation(currentAlgorithm: AlgorithmKey): UseSortingA
 
   const reset = () => {
     setCurrentStep(0);
-    setSteps([]);
-    setIsAnimating(false);
+    setRun(undefined);
     setIsPlaying(false);
   };
 
-  const changeArraySize = (newSize: number) => {
-    setArraySize(newSize);
-    // Generate new array with the new size
-    const maxValue = (currentAlgorithm === 'counting-sort' || currentAlgorithm === 'bucket-sort') ? 50 : 100;
-    const minValue = 1;
-    const newArray = generateRandomArray(newSize, minValue, maxValue);
-    setArray(newArray);
-    setSteps([]);
-    setCurrentStep(0);
-    setIsAnimating(false);
-    setIsPlaying(false);
+  const changeArraySize = (size: number) => {
+    setArray(generateRandomArray(normalizeArraySize(size, sizeOptions), minValue, maxValue));
+    reset();
   };
 
-  const currentStepData = steps[currentStep];
-  const displayArray = currentStepData ? currentStepData.array : array;
+  // Reset the run before committing a different algorithm, including browser history navigation.
+  if (currentAlgorithm !== previousAlgorithm) {
+    setPreviousAlgorithm(currentAlgorithm);
+    const previousOptions = getVisualizationOptions(previousAlgorithm);
+    const nextSize = normalizeArraySize(arraySize, sizeOptions);
+    if (nextSize !== arraySize || minValue !== previousOptions.minValue || maxValue !== previousOptions.maxValue) {
+      setArray(generateRandomArray(nextSize, minValue, maxValue));
+    }
+    reset();
+  }
+
+  const displayArray = useMemo(() => run?.readArray(currentStep) ?? array, [run, currentStep, array]);
 
   return {
     // State
     array,
     steps,
     currentStep,
-    isAnimating,
     isPlaying,
     animationSpeed,
-    currentStepData,
     displayArray,
     arraySize,
+    sizeOptions,
     
     // Actions
     generateNewArray,
@@ -181,7 +148,6 @@ export function useSortingAnimation(currentAlgorithm: AlgorithmKey): UseSortingA
     
     // Computed values
     canPlayNext: currentStep < steps.length - 1,
-    canPlayPrev: currentStep > 0,
-    isCompleted: steps.length > 0 && currentStep === steps.length - 1
+    canPlayPrev: currentStep > 0
   };
 }

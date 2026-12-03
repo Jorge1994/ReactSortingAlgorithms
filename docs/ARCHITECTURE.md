@@ -50,10 +50,10 @@ The project follows a **Clean Architecture** pattern with strict separation of c
 #### `/src/components/`
 **Purpose**: React UI components for visualization and interaction
 - **Visualizers**: `ArrayVisualizer.tsx`, `CountingSortVisualizer.tsx`, `RadixSortVisualizer.tsx`, `BucketSortVisualizer.tsx`
-- **Controls**: `AnimationControls.tsx`, `ArrayControls.tsx`, `CombinedControls.tsx`
+- **Controls**: `CombinedControls.tsx`
 - **Layout**: `ModernHeader.tsx`, `Footer.tsx`, `LandingPage.tsx`
 - **Educational**: `AlgorithmDetailsPage.tsx`, `ComparisonPage.tsx`, `GlossaryPage.tsx`
-- **Common**: `ColorLegend.tsx`, `StatisticsPanel.tsx`, `VisualizerTemplate.tsx`, `AlgorithmComparison.tsx`
+- **Common**: `ColorLegend.tsx`, `StatisticsPanel.tsx`, `VisualizerTemplate.tsx`
 
 #### `/src/data/`
 **Purpose**: Static data and configuration
@@ -225,7 +225,6 @@ const ArrayVisualizer = ({ algorithm }) => {
 // Composed visualizer structure
 <VisualizerTemplate algorithm={algorithm}>
   <ArrayVisualizer algorithm={algorithm} />
-  <AnimationControls onPlay={play} onPause={pause} />
   <StatisticsPanel comparisons={stats.comparisons} swaps={stats.swaps} />
   <ColorLegend />
 </VisualizerTemplate>

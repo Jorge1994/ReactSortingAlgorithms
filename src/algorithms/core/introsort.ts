@@ -88,10 +88,10 @@ const introsortFunction = (array: number[]): SortStep[] => {
     }
   }
 
-  function heapify(n: number, i: number) {
+  function heapify(begin: number, end: number, i: number) {
     let largest = i;
-    const left = 2 * i + 1;
-    const right = 2 * i + 2;
+    const left = begin + 2 * (i - begin) + 1;
+    const right = left + 1;
 
     // Show current node being heapified
     steps.push({
@@ -106,7 +106,7 @@ const introsortFunction = (array: number[]): SortStep[] => {
     });
 
     // Compare with left child
-    if (left < n) {
+    if (left <= end) {
       comparisons++;
       steps.push({
         type: 'compare',
@@ -125,7 +125,7 @@ const introsortFunction = (array: number[]): SortStep[] => {
     }
 
     // Compare with right child
-    if (right < n) {
+    if (right <= end) {
       comparisons++;
       steps.push({
         type: 'compare',
@@ -170,7 +170,7 @@ const introsortFunction = (array: number[]): SortStep[] => {
         }
       });
 
-      heapify(n, largest);
+      heapify(begin, end, largest);
     }
   }
 
@@ -190,7 +190,7 @@ const introsortFunction = (array: number[]): SortStep[] => {
 
     // Build heap (rearrange array)
     for (let i = begin + Math.floor(n / 2) - 1; i >= begin; i--) {
-      heapify(n, i - begin);
+      heapify(begin, end, i);
     }
 
     // Extract elements from heap one by one
@@ -223,7 +223,7 @@ const introsortFunction = (array: number[]): SortStep[] => {
       });
 
       // Call heapify on the reduced heap
-      heapify(i - begin, 0);
+      heapify(begin, i - 1, begin);
     }
   }
 

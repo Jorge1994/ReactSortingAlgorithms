@@ -1,31 +1,36 @@
+import { memo, useEffect, useState } from 'react';
 import { CodeTabs } from './CodeTabs';
 import { getImplementations } from '../data/implementationsRegistry';
-import { getActiveImplementations } from '../types/implementations';
+import { getActiveImplementations, type AlgorithmImplementation } from '../types/implementations';
 import type { AlgorithmKey } from '../algorithms/registry';
 
-interface ImplementationSectionProps {
+const ImplementationSection = memo(function ImplementationSection({
+  currentAlgorithm,
+}: {
   currentAlgorithm: AlgorithmKey;
-}
+}) {
+  const [examples, setExamples] = useState<AlgorithmImplementation[]>();
+  const [loadError, setLoadError] = useState(false);
 
-export function ImplementationSection({ currentAlgorithm }: ImplementationSectionProps) {
-  return (
-    <section className="mt-12">
-      {/* Implementation Examples Section */}
-      <div className="px-4">
-        <div className="max-w-4xl bg-slate-800 border border-slate-700 rounded-lg overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-700">
-            <h3 className="text-xl font-semibold text-slate-100">
-              Implementations
-            </h3>
-          </div>
-          
-          <div className="relative">
-            <CodeTabs 
-              examples={getActiveImplementations(getImplementations(currentAlgorithm))} 
-            />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
+  useEffect(() => {
+    let active = true;
+    getImplementations(currentAlgorithm)
+      .then(implementations => {
+        if (active) setExamples(getActiveImplementations(implementations));
+      })
+      .catch(() => {
+        if (active) setLoadError(true);
+      });
+    return () => { active = false; };
+  }, [currentAlgorithm]);
+
+  if (loadError) {
+    return <p role="status" className="px-6 pb-4 text-amber-200">Could not load the implementations.</p>;
+  }
+  if (!examples) {
+    return <p role="status" className="px-6 pb-4 text-slate-300">Loading implementations…</p>;
+  }
+  return <CodeTabs examples={examples} />;
+});
+
+export default ImplementationSection;

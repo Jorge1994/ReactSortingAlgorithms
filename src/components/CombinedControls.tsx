@@ -3,8 +3,9 @@ interface CombinedControlsProps {
   onGenerateArray: (type: 'random' | 'nearly-sorted' | 'reverse') => void;
   arraySize: number;
   onArraySizeChange: (size: number) => void;
-  maxSize?: number;
-  selectedAlgorithm?: string;
+  minSize: number;
+  maxSize: number;
+  allowedSizes?: readonly number[];
   
   // Animation Controls props
   onPlay: () => void;
@@ -23,8 +24,9 @@ export function CombinedControls({
   onGenerateArray,
   arraySize,
   onArraySizeChange,
-  maxSize = 100,
-  selectedAlgorithm,
+  minSize,
+  maxSize,
+  allowedSizes,
   onPlay,
   onPause,
   onNext,
@@ -36,30 +38,8 @@ export function CombinedControls({
   animationSpeed,
   onSpeedChange
 }: CombinedControlsProps) {
-  // If bitonic sort is selected, only allow sizes 16, 32 or 64
-  const isBitonic = selectedAlgorithm === 'bitonic-sort';
-  const bitonicAllowed = [16, 32, 64];
-
-  const handleSizeChange = (value: number) => {
-    if (isBitonic) {
-      // Snap to the nearest allowed size
-      let nearest = bitonicAllowed[0];
-      let minDiff = Math.abs(value - nearest);
-      for (const s of bitonicAllowed) {
-        const d = Math.abs(value - s);
-        if (d < minDiff) {
-          minDiff = d;
-          nearest = s;
-        }
-      }
-      onArraySizeChange(nearest);
-    } else {
-      onArraySizeChange(value);
-    }
-  };
-
   // Calculate progress percentages for sliders
-  const arraySizeProgress = ((arraySize - 5) / (maxSize - 5)) * 100;
+  const arraySizeProgress = ((arraySize - minSize) / (maxSize - minSize)) * 100;
   const speedProgress = ((animationSpeed - 50) / (2000 - 50)) * 100;
 
   return (
@@ -83,25 +63,35 @@ export function CombinedControls({
                 <span className="text-sm font-mono text-slate-200">{arraySize} elements</span>
               </div>
             </div>
-            <div className="relative pb-2">
-              <input
+            {allowedSizes ? (
+              <select
                 id="array-size"
-                type="range"
-                min="5"
-                max={maxSize}
                 value={arraySize}
-                onChange={(e) => handleSizeChange(parseInt(e.target.value))}
-                className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer slider"
-                style={{
-                  background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${arraySizeProgress}%, #e2e8f0 ${arraySizeProgress}%, #e2e8f0 100%)`
-                }}
-              />
-              <div className="relative flex text-xs text-slate-300 mt-1">
-                <span style={{ position: 'absolute', left: '0%', transform: 'translateX(0%)' }}>5</span>
-                <span style={{ position: 'absolute', left: '47.37%', transform: 'translateX(-50%)' }}>{Math.floor(maxSize / 2)}</span>
-                <span style={{ position: 'absolute', left: '100%', transform: 'translateX(-100%)' }}>{maxSize}</span>
+                onChange={(event) => onArraySizeChange(Number(event.target.value))}
+                className="w-full rounded-lg border border-slate-500 bg-slate-800 px-3 py-2 text-sm text-white"
+              >
+                {allowedSizes.map(size => <option key={size} value={size}>{size}</option>)}
+              </select>
+            ) : (
+              <div className="relative pb-2">
+                <input
+                  id="array-size"
+                  type="range"
+                  min={minSize}
+                  max={maxSize}
+                  value={arraySize}
+                  onChange={(event) => onArraySizeChange(Number(event.target.value))}
+                  className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer slider"
+                  style={{
+                    background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${arraySizeProgress}%, #e2e8f0 ${arraySizeProgress}%, #e2e8f0 100%)`
+                  }}
+                />
+                <div className="flex justify-between text-xs text-slate-300 mt-1">
+                  <span>{minSize}</span>
+                  <span>{maxSize}</span>
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* Array Generation Buttons */}
@@ -143,12 +133,6 @@ export function CombinedControls({
             </button>
           </div>
 
-          {/* Bitonic Sort Info */}
-          {isBitonic && (
-            <div className="mt-3 text-sm text-slate-200 bg-blue-500/20 backdrop-blur-sm p-3 rounded-lg border border-blue-400/30">
-              <span className="font-medium">⚠️ Bitonic Sort:</span> Requires array sizes: {bitonicAllowed.join(', ')}. The slider will snap to the nearest allowed size.
-            </div>
-          )}
         </div>
 
         {/* Animation Controls Section */}

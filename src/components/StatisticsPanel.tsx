@@ -1,7 +1,7 @@
-import type { SortStep } from '../types';
+import type { SortStepDetails } from '../types';
 
 interface StatisticsPanelProps {
-  currentStepData?: SortStep;
+  currentStepData?: SortStepDetails;
   currentStep: number;
   totalSteps: number;
   showComparisonsAndSwaps?: boolean;
@@ -12,6 +12,11 @@ export function StatisticsPanel({ currentStepData, currentStep, totalSteps, show
 
   return (
     <div className="flex flex-col items-center mb-8 space-y-4">
+      {currentStepData.metadata?.stopReason && (
+        <p role="status" className="rounded-lg border border-amber-500/50 bg-amber-950/60 px-4 py-3 text-center text-sm text-amber-100">
+          {currentStepData.metadata.stopReason}
+        </p>
+      )}
       {/* Progress indicator */}
       <div className="w-full max-w-md">
         <div className="flex items-center justify-between text-sm text-slate-300 mb-2">

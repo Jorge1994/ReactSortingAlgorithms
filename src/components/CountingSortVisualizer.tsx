@@ -1,48 +1,29 @@
-import { useState, useEffect, useCallback } from 'react';
-import type { SortStep } from '../types';
+import { useState, useEffect } from 'react';
+import type { SortStepDetails } from '../types';
 import { VisualizerTemplate } from './VisualizerTemplate';
 import CountCard from './CountCard';
 
 interface CountingSortVisualizerProps {
   displayArray: number[];
-  steps: SortStep[];
+  steps: SortStepDetails[];
   currentStep: number;
-  isPlaying: boolean;
-  speed: number;
-  onPlay: () => void;
-  onPause: () => void;
-  onNext: () => void;
-  onPrev: () => void;
-  onReset: () => void;
-  canPlayNext: boolean;
-  canPlayPrev: boolean;
-  onSpeedChange: (speed: number) => void;
 }
 
 export function CountingSortVisualizer({ 
   displayArray,
   steps,
   currentStep,
-  isPlaying,
-  speed,
-  onPlay,
-  onPause,
-  onNext,
-  onPrev,
-  onReset,
-  canPlayNext,
-  canPlayPrev,
-  onSpeedChange
 }: CountingSortVisualizerProps) {
   const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024);
   
   // Current state for visualization
-  const [currentCountArray, setCurrentCountArray] = useState<number[]>([]);
-  const [currentOutputArray, setCurrentOutputArray] = useState<number[]>([]);
-  const [currentPhase, setCurrentPhase] = useState<string>('');
-  const [highlightedIndices, setHighlightedIndices] = useState<number[]>([]);
-  const [currentValue, setCurrentValue] = useState<number | undefined>();
-  const [countIndex, setCountIndex] = useState<number | undefined>();
+  const step = currentStep > 0 ? steps[currentStep] : undefined;
+  const currentCountArray = step?.metadata?.countArray ?? [];
+  const currentOutputArray = step?.metadata?.outputArray ?? [];
+  const currentPhase = step?.metadata?.currentPhase ?? '';
+  const highlightedIndices = step?.indices ?? [];
+  const currentValue = step?.metadata?.currentValue;
+  const countIndex = step?.metadata?.countIndex;
 
   // Handle window resize
   useEffect(() => {
@@ -50,46 +31,6 @@ export function CountingSortVisualizer({
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
-
-  const updateVisualizationState = useCallback((step: SortStep) => {
-    setCurrentCountArray(step.metadata?.countArray ? [...step.metadata.countArray] : []);
-    setCurrentOutputArray(step.metadata?.outputArray ? [...step.metadata.outputArray] : []);
-    setCurrentPhase(step.metadata?.currentPhase || '');
-    setHighlightedIndices([...step.indices]);
-    setCurrentValue(step.metadata?.currentValue);
-    setCountIndex(step.metadata?.countIndex);
-  }, []);
-
-  // Update visualization state when currentStep changes
-  useEffect(() => {
-    if (steps.length > 0 && currentStep < steps.length) {
-      updateVisualizationState(steps[currentStep]);
-    }
-  }, [currentStep, steps, updateVisualizationState]);
-
-  // Reset visualization state when steps are cleared or reset
-  useEffect(() => {
-    if (steps.length === 0 || currentStep === 0) {
-      setCurrentCountArray([]);
-      setCurrentOutputArray([]);
-      setCurrentPhase('');
-      setHighlightedIndices([]);
-      setCurrentValue(undefined);
-      setCountIndex(undefined);
-    }
-  }, [steps.length, currentStep]);
-
-  const handleReset = () => {
-    // Clear all visualization state immediately
-    setCurrentCountArray([]);
-    setCurrentOutputArray([]);
-    setCurrentPhase('');
-    setHighlightedIndices([]);
-    setCurrentValue(undefined);
-    setCountIndex(undefined);
-    // Call the parent reset function
-    onReset();
-  };
 
   const getElementColor = (index: number, arrayType: 'original' | 'output') => {
     if (arrayType === 'original' && highlightedIndices.includes(index)) {
@@ -231,19 +172,7 @@ export function CountingSortVisualizer({
       currentStepData={steps[currentStep]}
       currentStep={currentStep}
       totalSteps={steps.length}
-      isPlaying={isPlaying}
-      speed={speed}
-      onPlay={onPlay}
-      onPause={onPause}
-      onNext={onNext}
-      onPrev={onPrev}
-      onReset={handleReset}
-      canPlayNext={canPlayNext}
-      canPlayPrev={canPlayPrev}
-      onSpeedChange={onSpeedChange}
-      showStatistics={true}
       showColorLegend={false}
-      showAnimationControls={false}
       showComparisonsAndSwaps={false}
     >
       <div className="space-y-6">
