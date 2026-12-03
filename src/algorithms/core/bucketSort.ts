@@ -45,7 +45,7 @@ function bucketSortSteps(array: number[], steps: StepRecorder): void {
     metadata: {
       comparisons,
       swaps,
-      currentPhase: 'Initialization: Creating buckets',
+      currentPhase: `Create ${numBuckets} buckets for values from ${minValue} to ${maxValue}.`,
       buckets: buckets.map(bucket => [...bucket]),
       operationType: 'distribute'
     }
@@ -72,7 +72,7 @@ function bucketSortSteps(array: number[], steps: StepRecorder): void {
       metadata: {
         comparisons,
         swaps,
-        currentPhase: `Distribution: Moving element ${value} to bucket ${bucketIndex}`,
+        currentPhase: `Read ${value} at input index ${i}. It belongs in bucket ${bucketIndex}.`,
         buckets: buckets.map(bucket => [...bucket]),
         bucketIndex,
         elementValue: value,
@@ -91,7 +91,7 @@ function bucketSortSteps(array: number[], steps: StepRecorder): void {
       metadata: {
         comparisons,
         swaps,
-        currentPhase: `Distribution: Element ${value} placed in bucket ${bucketIndex}`,
+        currentPhase: `Add ${value} to bucket ${bucketIndex}.`,
         buckets: buckets.map(bucket => [...bucket]),
         bucketIndex,
         elementValue: value,
@@ -112,7 +112,7 @@ function bucketSortSteps(array: number[], steps: StepRecorder): void {
           metadata: {
             comparisons,
             swaps,
-            currentPhase: `Internal Sorting: Bucket ${bucketIdx} has only one element - already sorted`,
+            currentPhase: `Bucket ${bucketIdx} has one value, so it is already sorted.`,
             buckets: buckets.map(bucket => [...bucket]),
             bucketIndex: bucketIdx,
             operationType: 'bucket-sorted'
@@ -131,7 +131,7 @@ function bucketSortSteps(array: number[], steps: StepRecorder): void {
       metadata: {
         comparisons,
         swaps,
-        currentPhase: `Internal Sorting: Sorting bucket ${bucketIdx} with ${bucket.length} elements`,
+        currentPhase: `Use Insertion Sort to put the ${bucket.length} values in bucket ${bucketIdx} in order.`,
         buckets: buckets.map(bucket => [...bucket]),
         bucketIndex: bucketIdx,
         operationType: 'sort-internal'
@@ -151,7 +151,7 @@ function bucketSortSteps(array: number[], steps: StepRecorder): void {
         metadata: {
           comparisons,
           swaps,
-          currentPhase: `Internal Sorting: Selecting element ${key} at position ${i} in bucket ${bucketIdx}`,
+          currentPhase: `Hold ${key} while finding its place in bucket ${bucketIdx}.`,
           buckets: buckets.map(bucket => [...bucket]),
           bucketIndex: bucketIdx,
           elementValue: key,
@@ -171,7 +171,7 @@ function bucketSortSteps(array: number[], steps: StepRecorder): void {
           metadata: {
             comparisons,
             swaps,
-            currentPhase: `Internal Sorting: Moving ${bucket[j + 1]} to the right in bucket ${bucketIdx}`,
+            currentPhase: `Shift ${bucket[j + 1]} one slot right to make room for ${key}.`,
             buckets: buckets.map(bucket => [...bucket]),
             bucketIndex: bucketIdx,
             operationType: 'sort-internal'
@@ -189,7 +189,7 @@ function bucketSortSteps(array: number[], steps: StepRecorder): void {
         metadata: {
           comparisons,
           swaps,
-          currentPhase: `Internal Sorting: Placed ${key} at position ${j + 1} in bucket ${bucketIdx}`,
+          currentPhase: `Insert ${key} at index ${j + 1} in bucket ${bucketIdx}.`,
           buckets: buckets.map(bucket => [...bucket]),
           bucketIndex: bucketIdx,
           elementValue: key,
@@ -206,7 +206,7 @@ function bucketSortSteps(array: number[], steps: StepRecorder): void {
       metadata: {
         comparisons,
         swaps,
-        currentPhase: `Internal Sorting: Bucket ${bucketIdx} is now sorted`,
+        currentPhase: `All values in bucket ${bucketIdx} are in order.`,
         buckets: buckets.map(bucket => [...bucket]),
         bucketIndex: bucketIdx,
         operationType: 'bucket-sorted'
@@ -224,7 +224,7 @@ function bucketSortSteps(array: number[], steps: StepRecorder): void {
     metadata: {
       comparisons,
       swaps,
-      currentPhase: 'Concatenation: Combining sorted buckets into final array',
+      currentPhase: 'Read the sorted buckets from lowest to highest. Append each value to the output.',
       buckets: buckets.map(bucket => [...bucket]),
       operationType: 'concatenate'
     }
@@ -242,7 +242,7 @@ function bucketSortSteps(array: number[], steps: StepRecorder): void {
         metadata: {
           comparisons,
           swaps,
-          currentPhase: `Concatenation: Moving ${value} from bucket ${bucketIdx} to position ${resultIndex}`,
+          currentPhase: `Take ${value} from bucket ${bucketIdx}. It goes at output index ${resultIndex}.`,
           buckets: buckets.map(bucket => [...bucket]),
           bucketIndex: bucketIdx,
           elementValue: value,
@@ -259,7 +259,7 @@ function bucketSortSteps(array: number[], steps: StepRecorder): void {
         metadata: {
           comparisons,
           swaps,
-          currentPhase: `Concatenation: Element ${value} placed at final position ${resultIndex}`,
+          currentPhase: `Write ${value} at output index ${resultIndex}.`,
           buckets: buckets.map(bucket => [...bucket]),
           bucketIndex: bucketIdx,
           elementValue: value,
@@ -279,7 +279,7 @@ function bucketSortSteps(array: number[], steps: StepRecorder): void {
     metadata: {
       comparisons,
       swaps,
-      currentPhase: 'Completed: Array is now sorted',
+      currentPhase: 'All buckets have been collected. The output array contains the sorted values.',
       buckets: buckets.map(bucket => [...bucket]),
       operationType: 'concatenate'
     }

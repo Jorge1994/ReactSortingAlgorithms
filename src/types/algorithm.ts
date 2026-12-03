@@ -1,5 +1,7 @@
 // Core interfaces for the sorting algorithm visualizer
 
+export type DistributionPhase = 'count' | 'prefix' | 'place' | 'copy' | 'pass-complete';
+
 export interface SortStep {
   type: 'compare' | 'swap' | 'set-sorted' | 'highlight' | 'temp-sorted' | 'move' | 'clear-for-merge' | 'counting-phase' | 'count-increment' | 'count-prefix' | 'count-placement' | 'bucket-operation';
   indices: number[];
@@ -9,6 +11,7 @@ export interface SortStep {
     swaps: number;
     writes?: number;
     currentPhase?: string;
+    distributionPhase?: DistributionPhase;
     stopReason?: string;
     executionTime?: number; // in milliseconds
     fromValue?: number; // for move operations

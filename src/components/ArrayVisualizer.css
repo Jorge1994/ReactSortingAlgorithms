@@ -4,7 +4,7 @@
   --bar-compare: #2e567c;
   --bar-swap: #85483d;
   --bar-write: #624879;
-  --bar-highlight: #72542d;
+  --bar-highlight: #af7935;
   --bar-sorted: #2b5b4b;
   --bar-run: #2d6264;
   width: min(100%, 74rem);
@@ -104,7 +104,6 @@
 
 .sorting-chart-slot[data-active] {
   z-index: 1;
-  background: color-mix(in srgb, var(--tone, var(--bar-neutral)) 32%, transparent);
 }
 
 .sorting-chart-bar,
@@ -137,12 +136,6 @@
 }
 
 .sorting-chart-slot[data-active] .sorting-chart-value { color: #d5deea; }
-
-.sorting-chart-detail {
-  color: #aab9ca;
-  font-size: 0.8rem;
-  overflow-wrap: anywhere;
-}
 
 .sorting-legend i {
   display: inline-block;

@@ -98,10 +98,6 @@ export function ArrayVisualizer({
   const active = step?.indices.filter(index => index >= 0 && index < displayArray.length) ?? [];
   const activeIndices = new Set(active);
   const complete = step?.type === 'set-sorted' && currentStep === steps.length - 1;
-  const phase = step?.metadata?.currentPhase;
-  const description = phase?.includes(' ') ? phase
-    : complete ? 'All elements are in order.'
-    : !step ? 'Press Play to start the animation.' : undefined;
   const maxLabels = displayArray.length <= 14 ? 'compact'
     : displayArray.length <= 20 ? 'regular'
     : displayArray.length <= 40 ? 'wide' : undefined;
@@ -129,8 +125,9 @@ export function ArrayVisualizer({
           >
             {displayArray.map((value, index) => {
               const isActive = activeIndices.has(index);
-              const state = (sortedAt.get(index) ?? Infinity) <= currentStep
-                ? 'set-sorted'
+              const isSorted = (sortedAt.get(index) ?? Infinity) <= currentStep;
+              const state = isActive && step?.type === 'highlight' ? 'highlight'
+                : isSorted ? 'set-sorted'
                 : isActive ? step?.type : undefined;
 
               return (
@@ -148,7 +145,6 @@ export function ArrayVisualizer({
           </div>
         </div>
 
-        {description && <p className="sorting-chart-detail">{description}</p>}
       </section>
     </VisualizerTemplate>
   );

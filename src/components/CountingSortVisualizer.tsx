@@ -1,4 +1,4 @@
-import type { SortStepDetails } from '../types';
+import type { DistributionPhase, SortStepDetails } from '../types';
 import { CountStrip, DistributionStage, SortingLane } from './DistributionStage';
 import { VisualizerTemplate } from './VisualizerTemplate';
 
@@ -9,12 +9,16 @@ interface CountingSortVisualizerProps {
   animationSpeed: number;
 }
 
-const phaseLabels: Partial<Record<SortStepDetails['type'], string>> = {
-  'counting-phase': 'Prepare',
-  'count-increment': 'Count values',
-  'count-prefix': 'Accumulate counts',
-  'count-placement': 'Write output',
-  'set-sorted': 'Sorted',
+const phaseLabels: Partial<Record<DistributionPhase, string>> = {
+  count: 'Count values',
+  prefix: 'Build running totals',
+  place: 'Fill output',
+};
+
+const counterLabels: Partial<Record<DistributionPhase, string>> = {
+  count: 'Value frequencies',
+  prefix: 'Running totals in progress',
+  place: 'Placement counters',
 };
 
 export function CountingSortVisualizer({
@@ -28,21 +32,26 @@ export function CountingSortVisualizer({
     : undefined;
   const counts = step?.metadata?.countArray;
   const output = step?.metadata?.outputArray ?? Array<undefined>(displayArray.length).fill(undefined);
+  const stage = step?.metadata?.distributionPhase;
+  const isComplete = step?.type === 'set-sorted';
+  const isStopped = !!step?.metadata?.stopReason;
+  const phase = isStopped ? 'Stopped' : isComplete ? 'Sorted' : (stage && phaseLabels[stage]) ?? 'Ready';
+  const counterLabel = stage && counterLabels[stage];
 
   return (
     <VisualizerTemplate currentStepData={step} currentStep={currentStep} totalSteps={steps.length}
       showColorLegend={false} showComparisonsAndSwaps={false}>
       <DistributionStage
         label="Counting Sort"
-        phase={step ? phaseLabels[step.type] ?? 'Counting' : 'Ready'}
-        description={step?.metadata?.currentPhase ?? 'Press Play to count each value and build the sorted output.'}
+        phase={phase}
+        description={isStopped ? undefined : step?.metadata?.currentPhase ?? 'Count how often each value occurs, then use those counts to fill the output in order.'}
         steps={steps} currentStep={currentStep} animationSpeed={animationSpeed} transfer={transfer}
       >
         <SortingLane name="input" label="Input array" values={displayArray} sourceIndex={sourceIndex} />
-        <SortingLane name="output" label="Sorted output" values={output} targetIndex={targetIndex} tone="sorted" />
-        {counts && (
+        <SortingLane name="output" label={isComplete ? 'Sorted output' : 'Output array'} values={output} targetIndex={targetIndex} tone="sorted" />
+        {counterLabel && counts && (
           <CountStrip counts={counts} activeIndex={step?.metadata?.countIndex} offset={Math.min(...displayArray)}
-            label={step?.type === 'count-increment' ? 'Value counts' : 'Counts and output positions'} />
+            label={counterLabel} />
         )}
       </DistributionStage>
     </VisualizerTemplate>

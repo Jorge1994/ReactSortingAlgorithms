@@ -43,7 +43,7 @@ const radixSortFunction = (array: number[], steps: StepRecorder<RadixSortStep>):
     metadata: {
       comparisons: 0,
       swaps: 0,
-      currentPhase: `Starting Radix Sort. Maximum value: ${maxNum} (${maxDigits} ${maxDigits === 1 ? 'digit' : 'digits'}).`
+      currentPhase: `The largest value is ${maxNum} (${maxDigits} ${maxDigits === 1 ? 'digit' : 'digits'}). Use one pass per digit, starting with the units.`
     }
   });
 
@@ -62,7 +62,8 @@ const radixSortFunction = (array: number[], steps: StepRecorder<RadixSortStep>):
       metadata: {
         comparisons,
         swaps: 0,
-        currentPhase: `Starting ${digitName} digit pass (digit position ${digitPos + 1}/${maxDigits})`
+        distributionPhase: 'count',
+        currentPhase: `Pass ${digitPos + 1} of ${maxDigits}. Count the ${digitName} digit of each value. A missing digit counts as 0.`
       }
     });
 
@@ -86,7 +87,8 @@ const radixSortFunction = (array: number[], steps: StepRecorder<RadixSortStep>):
         metadata: {
           comparisons: ++comparisons,
           swaps: 0,
-          currentPhase: `Analyzing element ${workingArray[i]}: ${digitName} digit is ${digit}. Count[${digit}] = ${countArray[digit]}`
+          distributionPhase: 'count',
+          currentPhase: `${workingArray[i]} has ${digit} in the ${digitName} place. The count for digit ${digit} goes up to ${countArray[digit]}.`
         }
       });
     }
@@ -102,7 +104,8 @@ const radixSortFunction = (array: number[], steps: StepRecorder<RadixSortStep>):
       metadata: {
         comparisons,
         swaps: 0,
-        currentPhase: `Converting counts to cumulative positions for stable sorting`
+        distributionPhase: 'prefix',
+        currentPhase: 'Add the counts from left to right. Each running total tells us where that digit group ends in the auxiliary array.'
       }
     });
 
@@ -120,7 +123,8 @@ const radixSortFunction = (array: number[], steps: StepRecorder<RadixSortStep>):
         metadata: {
           comparisons,
           swaps: 0,
-          currentPhase: `Cumulative position[${i}] = ${countArray[i]} (sum of counts 0 to ${i})`
+          distributionPhase: 'prefix',
+          currentPhase: `The running total for digit ${i} is ${countArray[i]}. That is how many values have a current digit of ${i} or less.`
         }
       });
     }
@@ -148,7 +152,8 @@ const radixSortFunction = (array: number[], steps: StepRecorder<RadixSortStep>):
         metadata: {
           comparisons,
           swaps: 0,
-          currentPhase: `Placing element ${workingArray[i]} (digit ${digit}) at position ${position} in auxiliary array`
+          distributionPhase: 'place',
+          currentPhase: `Put ${workingArray[i]} in auxiliary index ${position} and lower the counter for digit ${digit}. Placing values from right to left keeps ties in order.`
         }
       });
     }
@@ -164,7 +169,8 @@ const radixSortFunction = (array: number[], steps: StepRecorder<RadixSortStep>):
       metadata: {
         comparisons,
         swaps: 0,
-        currentPhase: `Transferring sorted elements from auxiliary array back to main array`
+        distributionPhase: 'copy',
+        currentPhase: 'Copy the auxiliary array back in its current order. This becomes the input for the next digit pass, if one remains.'
       }
     });
 
@@ -183,7 +189,8 @@ const radixSortFunction = (array: number[], steps: StepRecorder<RadixSortStep>):
         metadata: {
           comparisons,
           swaps: 0,
-          currentPhase: `Moved element ${workingArray[i]} to position ${i} in main array`
+          distributionPhase: 'copy',
+          currentPhase: `Copy ${workingArray[i]} from auxiliary index ${i} to the same index in the main array.`
         }
       });
     }
@@ -199,7 +206,8 @@ const radixSortFunction = (array: number[], steps: StepRecorder<RadixSortStep>):
       metadata: {
         comparisons,
         swaps: 0,
-        currentPhase: `Completed the ${digitName} pass. Values are ordered by their ${digitPos === 0 ? 'units digit' : `last ${digitPos + 1} digits`}.`
+        distributionPhase: 'pass-complete',
+        currentPhase: `The ${digitName} pass is complete. Values are now ordered by their ${digitPos === 0 ? 'units digit' : `last ${digitPos + 1} digits`}.`
       }
     });
   }
@@ -218,7 +226,7 @@ const radixSortFunction = (array: number[], steps: StepRecorder<RadixSortStep>):
       metadata: {
         comparisons,
         swaps: 0,
-        currentPhase: 'Radix Sort completed! All elements are now in their final sorted positions.',
+        currentPhase: 'Every digit pass is complete. The main array contains the sorted result.',
         executionTime: i === workingArray.length - 1 ? executionTime : undefined
       }
     });

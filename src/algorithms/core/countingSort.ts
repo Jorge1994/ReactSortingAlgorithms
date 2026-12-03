@@ -48,7 +48,8 @@ function countingSortSteps(array: number[], steps: StepRecorder): void {
     metadata: {
       comparisons,
       swaps,
-      currentPhase: 'Initializing count array and finding range',
+      distributionPhase: 'count',
+      currentPhase: `Start a counter at zero for each possible value from ${min} to ${max}.`,
       countArray: [...countArray],
       outputArray: [...outputArray]
     }
@@ -67,7 +68,8 @@ function countingSortSteps(array: number[], steps: StepRecorder): void {
       metadata: {
         comparisons,
         swaps,
-        currentPhase: `Counting element ${value} at position ${i} - adding to count[${countIndex}] (value ${value} - min ${min} = ${countIndex})`,
+        distributionPhase: 'count',
+        currentPhase: `Read ${value} at input index ${i}. Its count goes up to ${countArray[countIndex]}.`,
         countArray: [...countArray],
         outputArray: [...outputArray],
         currentValue: value,
@@ -84,7 +86,8 @@ function countingSortSteps(array: number[], steps: StepRecorder): void {
     metadata: {
       comparisons,
       swaps,
-      currentPhase: 'Converting to cumulative count array',
+      distributionPhase: 'prefix',
+      currentPhase: 'Add the counts from left to right. Each running total tells us how many values are at or below that key.',
       countArray: [...countArray],
       outputArray: [...outputArray]
     }
@@ -102,7 +105,8 @@ function countingSortSteps(array: number[], steps: StepRecorder): void {
       metadata: {
         comparisons,
         swaps,
-        currentPhase: `Building cumulative count: count[${i}] = ${previousValue} + ${previousCumulative} = ${countArray[i]} (this tells us: elements with value ≤ ${i + min} should fill the first ${countArray[i]} positions in the sorted array)`,
+        distributionPhase: 'prefix',
+        currentPhase: `Add ${previousValue} to the previous total of ${previousCumulative}. The number of values at or below ${i + min} is ${countArray[i]}.`,
         countArray: [...countArray],
         outputArray: [...outputArray],
         countIndex: i
@@ -118,7 +122,8 @@ function countingSortSteps(array: number[], steps: StepRecorder): void {
     metadata: {
       comparisons,
       swaps,
-      currentPhase: 'Building sorted output array',
+      distributionPhase: 'place',
+      currentPhase: 'Read the input from right to left. Use each counter minus one as the next output index for that value.',
       countArray: [...countArray],
       outputArray: [...outputArray]
     }
@@ -140,7 +145,8 @@ function countingSortSteps(array: number[], steps: StepRecorder): void {
       metadata: {
         comparisons,
         swaps,
-        currentPhase: `Placing element ${value} from position ${i} to output position ${outputIndex}`,
+        distributionPhase: 'place',
+        currentPhase: `Write ${value} at output index ${outputIndex}. Lower its counter so the next copy of ${value} goes one slot earlier.`,
         toPosition: outputIndex,
         countArray: [...countArray],
         outputArray: [...outputArray],
@@ -158,7 +164,7 @@ function countingSortSteps(array: number[], steps: StepRecorder): void {
     metadata: {
       comparisons,
       swaps,
-      currentPhase: 'Counting sort complete - result shown in output array',
+      currentPhase: 'The output array contains the sorted values. The input array stays in its original order.',
       countArray: [...countArray],
       outputArray: [...outputArray]
     }

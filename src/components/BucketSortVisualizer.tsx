@@ -12,10 +12,10 @@ interface BucketSortVisualizerProps {
 }
 
 const phaseLabels = {
-  distribute: 'Distribute',
-  'sort-internal': 'Sort bucket',
+  distribute: 'Fill buckets',
+  'sort-internal': 'Sort a bucket',
   'bucket-sorted': 'Bucket sorted',
-  concatenate: 'Collect',
+  concatenate: 'Fill output',
 };
 
 export function BucketSortVisualizer({
@@ -67,7 +67,7 @@ export function BucketSortVisualizer({
       <DistributionStage
         label="Bucket Sort"
         phase={isComplete ? 'Sorted' : operation ? phaseLabels[operation] : 'Ready'}
-        description={step?.metadata?.currentPhase ?? 'Press Play to distribute values into buckets, sort each bucket, and collect the result.'}
+        description={step?.metadata?.currentPhase ?? 'Group values into buckets by range, sort each bucket, then join them in order.'}
         steps={steps} currentStep={currentStep} animationSpeed={animationSpeed} transfer={transfer}
       >
         <SortingLane name="input" label="Input array" values={input} sourceIndex={isDistribution ? index : undefined} />
@@ -91,7 +91,7 @@ export function BucketSortVisualizer({
             })}
           </section>
         )}
-        <SortingLane name="output" label="Sorted output" values={output} tone="sorted"
+        <SortingLane name="output" label={isComplete ? 'Sorted output' : 'Output array'} values={output} tone="sorted"
           targetIndex={isCollection ? index : undefined} />
       </DistributionStage>
     </VisualizerTemplate>

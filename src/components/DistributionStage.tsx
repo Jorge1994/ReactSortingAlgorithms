@@ -10,7 +10,7 @@ export interface SortTransfer {
 interface DistributionStageProps {
   label: string;
   phase: string;
-  description: string;
+  description?: string;
   steps: SortStepDetails[];
   currentStep: number;
   animationSpeed: number;
@@ -65,7 +65,7 @@ export function DistributionStage({
         <h3>{label}</h3>
         <span className="sorting-chart-phase" data-state={transfer ? 'move' : undefined}>{phase}</span>
       </header>
-      <p className="distribution-description">{description}</p>
+      {description && <p className="distribution-description">{description}</p>}
       {children}
     </section>
   );
