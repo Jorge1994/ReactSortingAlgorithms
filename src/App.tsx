@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { LandingPage } from './components/LandingPage';
+import { NotFoundPage } from './components/NotFoundPage';
 
 const VisualizerPage = lazy(() => import('./components/VisualizerPage'));
 const AlgorithmDetailsPage = lazy(() => import('./components/AlgorithmDetailsPage').then(module => ({ default: module.AlgorithmDetailsPage })));
@@ -12,7 +13,6 @@ function ScrollToTop() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
-    document.body.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname]);
 
   return null;
@@ -29,6 +29,7 @@ export default function App() {
           <Route path="/algorithm/:algorithm" element={<AlgorithmDetailsPage />} />
           <Route path="/comparison" element={<ComparisonPage />} />
           <Route path="/glossary" element={<GlossaryPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
     </>

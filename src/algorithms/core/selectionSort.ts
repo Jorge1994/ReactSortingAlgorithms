@@ -1,4 +1,4 @@
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import type { SortStep } from '../../types/algorithm';
 import { selectionSortInfo } from '../info/selectionSortInfo';
 
@@ -108,15 +108,13 @@ function* selectionSortGenerator(array: number[]): Generator<SortStep> {
 /**
  * Selection Sort Algorithm execution function
  */
-const executeSelectionSort = (array: number[]): SortStep[] => {
-  const steps: SortStep[] = [];
+const executeSelectionSort = (array: number[], steps: StepRecorder): void => {
   const generator = selectionSortGenerator(array);
   
   for (const step of generator) {
     steps.push(step);
   }
   
-  return steps;
 };
 
 export const selectionSortAlgorithm = createSortingAlgorithm(

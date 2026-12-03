@@ -1,9 +1,8 @@
-import { createSortingAlgorithm } from './templateAlgorithm';
 import type { SortStep } from '../../types';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { quickSortInfo } from '../info/quickSortInfo';
 
-function quickSortSteps(array: number[]): SortStep[] {
-  const steps: SortStep[] = [];
+function quickSortSteps(array: number[], steps: StepRecorder): void {
   const arr = [...array];
   let comparisons = 0;
   let swaps = 0;
@@ -73,8 +72,6 @@ function quickSortSteps(array: number[]): SortStep[] {
 
   // final pass to ensure all elements marked as sorted
   pushStep('set-sorted', arr.map((_, idx) => idx), { currentPhase: 'complete' });
-
-  return steps;
 }
 
 export const quickSortAlgorithm = createSortingAlgorithm(

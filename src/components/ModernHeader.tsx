@@ -43,7 +43,7 @@ export function ModernHeader({ currentAlgorithm, onAlgorithmChange }: ModernHead
             className="flex items-center gap-3 hover:opacity-80 transition-opacity duration-200"
           >
             <img 
-              src="/icons/logo.png" 
+              src={import.meta.env.BASE_URL + 'icons/logo.png'}
               alt="SortViz - Interactive Sorting Algorithm Visualizer" 
               className="w-20 h-20 md:w-24 md:h-24 object-contain hover:scale-105 transition-transform duration-200"
             />

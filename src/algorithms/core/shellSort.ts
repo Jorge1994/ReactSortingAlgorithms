@@ -1,17 +1,15 @@
-import type { SortStep } from '../../types/algorithm';
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { shellSortInfo } from '../info/shellSortInfo';
 
 /**
  * Shell Sort implementation that generates visualization steps
  * Uses the simple gap sequence: floor(gap/2) starting from n/2
  */
-function shellSortExecute(array: number[]): SortStep[] {
-  const steps: SortStep[] = [];
+function shellSortExecute(array: number[], steps: StepRecorder): void {
   const arr = [...array];
   const n = arr.length;
   let comparisons = 0;
-  let swaps = 0;
+  let writes = 0;
 
   // Initial state
   steps.push({
@@ -20,7 +18,8 @@ function shellSortExecute(array: number[]): SortStep[] {
     array: [...arr],
     metadata: {
       comparisons,
-      swaps,
+      swaps: 0,
+      writes,
       currentPhase: 'Starting Shell Sort'
     }
   });
@@ -33,7 +32,8 @@ function shellSortExecute(array: number[]): SortStep[] {
       array: [...arr],
       metadata: {
         comparisons,
-        swaps,
+        swaps: 0,
+        writes,
         currentPhase: `Gap = ${gap}`
       }
     });
@@ -49,7 +49,8 @@ function shellSortExecute(array: number[]): SortStep[] {
         array: [...arr],
         metadata: {
           comparisons,
-          swaps,
+          swaps: 0,
+          writes,
           currentPhase: `Consider element at index ${i} (value ${temp})`
         }
       });
@@ -65,21 +66,23 @@ function shellSortExecute(array: number[]): SortStep[] {
           array: [...arr],
           metadata: {
             comparisons,
-            swaps,
+            swaps: 0,
+            writes,
             currentPhase: `Compare indices ${j - gap} and ${j}`
           }
         });
 
         // Move element up by gap
         arr[j] = arr[j - gap];
-        swaps++;
+        writes++;
         steps.push({
-          type: 'swap',
+          type: 'move',
           indices: [j, j - gap],
           array: [...arr],
           metadata: {
             comparisons,
-            swaps,
+            swaps: 0,
+            writes,
             currentPhase: `Shifted value from ${j - gap} to ${j}`
           }
         });
@@ -96,7 +99,8 @@ function shellSortExecute(array: number[]): SortStep[] {
           array: [...arr],
           metadata: {
             comparisons,
-            swaps,
+            swaps: 0,
+            writes,
             currentPhase: `Compare indices ${j - gap} and ${j} (no shift needed)`
           }
         });
@@ -104,13 +108,15 @@ function shellSortExecute(array: number[]): SortStep[] {
 
       // Place temp at its correct position
       arr[j] = temp;
+      writes++;
       steps.push({
-        type: 'swap',
+        type: 'move',
         indices: [j, i],
         array: [...arr],
         metadata: {
           comparisons,
-          swaps,
+          swaps: 0,
+          writes,
           currentPhase: `Placed value ${temp} at index ${j}`
         }
       });
@@ -124,12 +130,11 @@ function shellSortExecute(array: number[]): SortStep[] {
     array: [...arr],
     metadata: {
       comparisons,
-      swaps,
+      swaps: 0,
+      writes,
       currentPhase: 'Array is completely sorted'
     }
   });
-
-  return steps;
 }
 
 export const shellSort = createSortingAlgorithm(

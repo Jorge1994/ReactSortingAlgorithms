@@ -1,13 +1,11 @@
-import type { SortStep } from '../../types/algorithm';
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { insertionSortInfo } from '../info/insertionSortInfo';
 
 /**
  * Insertion Sort implementation that generates visualization steps
  * Pure algorithm logic separated from theoretical information
  */
-function insertionSortExecute(array: number[]): SortStep[] {
-  const steps: SortStep[] = [];
+function insertionSortExecute(array: number[], steps: StepRecorder): void {
   const arr = [...array];
   let comparisons = 0;
   let swaps = 0;
@@ -140,8 +138,6 @@ function insertionSortExecute(array: number[]): SortStep[] {
       currentPhase: 'Array is completely sorted' 
     }
   });
-
-  return steps;
 }
 
 export const insertionSort = createSortingAlgorithm(

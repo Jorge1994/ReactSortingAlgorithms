@@ -1,15 +1,13 @@
-import type { SortStep } from '../../types';
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { pancakeSortInfo } from '../info/pancakeSortInfo';
 
 /**
  * Pancake Sort implementation that generates visualization steps
  * Uses flip operations to bring the maximum element to the front and then to its final position
  */
-const pancakeSortSteps = (input: number[]): SortStep[] => {
+const pancakeSortSteps = (input: number[], steps: StepRecorder): void => {
   const startTime = performance.now();
   const arr = [...input];
-  const steps: SortStep[] = [];
   let comparisons = 0;
   let swaps = 0;
 
@@ -96,11 +94,9 @@ const pancakeSortSteps = (input: number[]): SortStep[] => {
 
   const endTime = performance.now();
   const executionTime = endTime - startTime;
-  if (steps.length > 0 && steps[steps.length - 1].metadata) {
-    steps[steps.length - 1].metadata!.executionTime = executionTime;
+  if (steps.last?.metadata) {
+    steps.last.metadata.executionTime = executionTime;
   }
-
-  return steps;
 };
 
 export const pancakeSortAlgorithm = createSortingAlgorithm(

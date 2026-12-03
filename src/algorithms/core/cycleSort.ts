@@ -1,5 +1,4 @@
-import type { SortStep } from '../../types';
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { cycleSortInfo } from '../info/cycleSortInfo';
 
 /**
@@ -7,9 +6,8 @@ import { cycleSortInfo } from '../info/cycleSortInfo';
  * Based on the provided imperative implementation but instrumented to
  * emit compare/swap/set-sorted/highlight steps and metadata counters.
  */
-const cycleSortFunction = (input: number[]): SortStep[] => {
+const cycleSortFunction = (input: number[], steps: StepRecorder): void => {
   const startTime = performance.now();
-  const steps: SortStep[] = [];
   const arr = [...input];
   const n = arr.length;
   let comparisons = 0;
@@ -97,12 +95,10 @@ const cycleSortFunction = (input: number[]): SortStep[] => {
 
   const endTime = performance.now();
   const executionTime = endTime - startTime;
-  if (steps.length > 0) {
-    if (!steps[steps.length - 1].metadata) steps[steps.length - 1].metadata = { comparisons, swaps, executionTime };
-    else steps[steps.length - 1].metadata!.executionTime = executionTime;
+  if (steps.last) {
+    if (!steps.last.metadata) steps.last.metadata = { comparisons, swaps, executionTime };
+    else steps.last.metadata.executionTime = executionTime;
   }
-
-  return steps;
 };
 
 export const cycleSort = createSortingAlgorithm(

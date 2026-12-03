@@ -25,10 +25,10 @@ A React-based interactive web application that visualizes sorting algorithms thr
 - **Exotic Algorithms**: Bogo Sort, Bitonic Sort, Stooge Sort, Pancake Sort, Cycle Sort
 
 ### Interactive Controls
-- Play/Pause/Reset controls
+- Play, pause, replay and reset
 - Step-by-step execution
 - Adjustable animation speed
-- Customizable array size (10-100 elements)
+- Adjustable array size with limits for each algorithm
 - Random array generation
 
 ### Educational Content
@@ -41,8 +41,8 @@ A React-based interactive web application that visualizes sorting algorithms thr
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js 18+ ([Download here](https://nodejs.org/))
-- npm or yarn package manager
+- Node.js 22.12 or later is recommended. Node.js 20.19+ on the 20.x line is also supported.
+- npm, included with Node.js
 
 ### Installation
 
@@ -54,7 +54,7 @@ A React-based interactive web application that visualizes sorting algorithms thr
 
 2. **Install dependencies**
    ```bash
-   npm install
+   npm ci
    ```
 
 3. **Start development server**
@@ -70,6 +70,19 @@ A React-based interactive web application that visualizes sorting algorithms thr
 npm run build
 npm run preview  # Preview production build
 ```
+
+Publish the contents of `dist/`. For a site hosted under a path such as `/sorting/`, build with `npm run build -- --base /sorting/`. Configure the host to serve directory indexes and to use `404.html` for missing URLs. The build includes an index for each published route and uses the selected base path for assets and links.
+
+### Checks
+
+```bash
+npm run lint
+npm test
+npx playwright install
+npm run test:e2e
+```
+
+The browser suite uses Chromium, Firefox and WebKit to test a production build served from a subdirectory. GitHub Actions runs lint, unit tests, the production build and the browser suite.
 
 ## 🏗️ Project Structure
 
@@ -127,12 +140,12 @@ We welcome contributions! Please see our [Contributing Guide](docs/CONTRIBUTING.
 
 ## 🛠️ Tech Stack
 
-- **Frontend**: React 18, TypeScript
+- **Frontend**: React 19, TypeScript
 - **Styling**: Tailwind CSS 4
 - **Animation**: Framer Motion
 - **Routing**: React Router
 - **Build Tool**: Vite
-- **Code Quality**: ESLint, Prettier
+- **Code Quality**: ESLint, Node.js test runner and Playwright
 
 ## 📊 Supported Algorithms (21 Total)
 
@@ -145,11 +158,11 @@ We welcome contributions! Please see our [Contributing Guide](docs/CONTRIBUTING.
 | Merge Sort | O(n log n) | O(n) | ✅ | Standard | Advanced |
 | Quick Sort | O(n log n) | O(log n) | ❌ | Standard | Advanced |
 | Heap Sort | O(n log n) | O(1) | ❌ | Standard | Advanced |
-| Shell Sort | O(n log n) | O(1) | ❌ | Standard | Advanced |
+| Shell Sort | O(n²) worst case with halving gaps | O(1) | ❌ | Standard | Advanced |
 | Tim Sort | O(n log n) | O(n) | ✅ | Standard | Advanced |
 | Introsort | O(n log n) | O(log n) | ❌ | Standard | Hybrid |
-| Counting Sort | O(n + k) | O(k) | ✅ | Specialized | Non-comparison |
-| Radix Sort | O(nk) | O(n + k) | ✅ | Specialized | Non-comparison |
+| Counting Sort | O(n + k) | O(n + k) | ✅ | Specialized | Non-comparison |
+| Radix Sort | O(d(n + b)) | O(n + b) | ✅ | Specialized | Non-comparison |
 | Bucket Sort | O(n + k) | O(n) | ✅ | Specialized | Distribution |
 | Cocktail Sort | O(n²) | O(1) | ✅ | Standard | Variant |
 | Odd-Even Sort | O(n²) | O(1) | ✅ | Standard | Parallel |

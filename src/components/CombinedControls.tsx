@@ -14,6 +14,7 @@ interface CombinedControlsProps {
   onPrev: () => void;
   onReset: () => void;
   isPlaying: boolean;
+  isCompleted: boolean;
   canPlayNext: boolean;
   canPlayPrev: boolean;
   animationSpeed: number;
@@ -33,6 +34,7 @@ export function CombinedControls({
   onPrev,
   onReset,
   isPlaying,
+  isCompleted,
   canPlayNext,
   canPlayPrev,
   animationSpeed,
@@ -41,6 +43,7 @@ export function CombinedControls({
   // Calculate progress percentages for sliders
   const arraySizeProgress = ((arraySize - minSize) / (maxSize - minSize)) * 100;
   const speedProgress = ((animationSpeed - 50) / (2000 - 50)) * 100;
+  const playbackLabel = isPlaying ? 'Pause animation' : isCompleted ? 'Replay animation' : 'Play animation';
 
   return (
     <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/20 shadow-lg">
@@ -144,8 +147,8 @@ export function CombinedControls({
           {/* Speed Control */}
           <div className="bg-white/5 backdrop-blur-sm rounded-xl p-4 border border-white/10">
             <div className="flex items-center justify-between mb-2">
-              <label className="text-sm font-medium text-white flex items-center gap-2">
-                <span className="text-base">⚡</span>
+              <label htmlFor="animation-speed" className="text-sm font-medium text-white flex items-center gap-2">
+                <span className="text-base" aria-hidden="true">⚡</span>
                 Animation Speed
               </label>
               <div className="flex items-center gap-2 bg-white/10 px-3 py-1 rounded-lg">
@@ -154,6 +157,7 @@ export function CombinedControls({
             </div>
             <div className="relative pb-2">
               <input
+                id="animation-speed"
                 type="range"
                 min="50"
                 max="2000"
@@ -178,23 +182,29 @@ export function CombinedControls({
             <div className="flex items-center justify-center gap-3">
               <button
                 onClick={onPrev}
+                aria-label="Previous step"
+                title="Previous step"
                 disabled={!canPlayPrev}
-                className="flex items-center justify-center w-12 h-12 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 text-slate-300 hover:text-white hover:border-white/30 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 hover:bg-white/15"
+                className="flex items-center justify-center w-12 h-12 rounded-lg bg-[#1a1a1a] backdrop-blur-sm border border-transparent text-slate-300 hover:text-white hover:border-white/30 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200"
               >
                 <span className="text-xl">⏮️</span>
               </button>
               
               <button
                 onClick={isPlaying ? onPause : onPlay}
-                className="flex items-center justify-center w-14 h-14 rounded-xl bg-blue-500 hover:bg-blue-600 text-white transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105"
+                aria-label={playbackLabel}
+                title={playbackLabel}
+                className="flex items-center justify-center w-14 h-14 rounded-lg border border-transparent bg-[#1a1a1a] hover:border-blue-400 text-white transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105"
               >
                 <span className="text-2xl">{isPlaying ? '⏸️' : '▶️'}</span>
               </button>
               
               <button
                 onClick={onNext}
+                aria-label="Next step"
+                title="Next step"
                 disabled={!canPlayNext}
-                className="flex items-center justify-center w-12 h-12 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 text-slate-300 hover:text-white hover:border-white/30 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 hover:bg-white/15"
+                className="flex items-center justify-center w-12 h-12 rounded-lg bg-[#1a1a1a] backdrop-blur-sm border border-transparent text-slate-300 hover:text-white hover:border-white/30 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200"
               >
                 <span className="text-xl">⏭️</span>
               </button>
@@ -203,7 +213,9 @@ export function CombinedControls({
               
               <button
                 onClick={onReset}
-                className="flex items-center justify-center w-12 h-12 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 text-orange-400 hover:text-orange-300 hover:border-orange-400/30 transition-all duration-200 hover:bg-white/15"
+                aria-label="Reset animation"
+                title="Reset animation"
+                className="flex items-center justify-center w-12 h-12 rounded-lg bg-[#1a1a1a] backdrop-blur-sm border border-transparent text-orange-400 hover:text-orange-300 hover:border-orange-400/30 transition-all duration-200"
               >
                 <span className="text-xl">🔄</span>
               </button>

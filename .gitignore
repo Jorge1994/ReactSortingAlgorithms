@@ -104,3 +104,4 @@ Thumbs.db
 # Vite
 *.local
 .playwright-mcp/
+test-results/

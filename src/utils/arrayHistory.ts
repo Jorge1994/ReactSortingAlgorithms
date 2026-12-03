@@ -1,16 +1,17 @@
-import type { SortStep } from '../types';
+import type { SortStep, SortStepDetails } from '../types';
 
 const checkpointInterval = 32;
 
 type ArrayChange = { snapshot: number[] } | { changes: number[] } | undefined;
 
-export function compactSortingSteps(frames: SortStep[]) {
+export function compactSortingSteps(frames: SortStep[] | ((emit: (frame: SortStep) => void) => void)) {
   const history: ArrayChange[] = [];
+  const steps: SortStepDetails[] = [];
   let previous: number[] = [];
 
-  const steps = frames.map(({ array, ...step }, index) => {
+  function addFrame({ array, ...step }: SortStep) {
     let entry: ArrayChange;
-    if (index % checkpointInterval === 0 || array.length !== previous.length) {
+    if (history.length % checkpointInterval === 0 || array.length !== previous.length) {
       entry = { snapshot: array };
     } else {
       let changes: number[] | undefined;
@@ -25,8 +26,12 @@ export function compactSortingSteps(frames: SortStep[]) {
     }
     history.push(entry);
     previous = array;
-    return step;
-  });
+    steps.push(step);
+  }
+
+  if (Array.isArray(frames)) frames.forEach(addFrame);
+  else frames(addFrame);
+  previous = [];
 
   function readArray(stepIndex: number) {
     if (stepIndex < 0 || stepIndex >= history.length) return undefined;

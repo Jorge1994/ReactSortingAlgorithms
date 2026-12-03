@@ -64,14 +64,9 @@ export const pancakeSortInfo: AlgorithmInfo = {
   ],
 
   phases: [
-      "Initial Setup: Display the unsorted array and identify the largest unsorted element that needs to be moved to its correct position",
-      "Find Maximum: Scan through the unsorted portion to locate the largest element that hasn't been placed in its final position yet",
-      "Position Analysis: Determine if the maximum element is already at the front of the unsorted portion or needs to be moved there first",
-      "First Flip (if needed): If the maximum element is not at the front, flip the prefix from position 0 to the maximum element's position to bring it to the front",
-      "Second Flip: Flip the prefix from position 0 to the target position to place the maximum element in its correct final sorted position",
-      "Boundary Update: Reduce the size of the unsorted portion by one element, as the largest element is now correctly positioned",
-      "Progress Verification: Show how the sorted region grows from right to left with each pancake flip operation",
-      "Optimization Check: Continue the process for the remaining unsorted elements until the entire array is sorted",
-      "Final State: Display the completely sorted array with all elements in their correct ascending order positions"
+    "Find the largest remaining value: Look for the maximum in the unsorted prefix, the part of the array before the sorted positions at the right.",
+    "Bring it to the front if needed: If the maximum is already at the end of the prefix, skip both flips. Otherwise, if it is away from the front, reverse the prefix ending at the maximum to bring it to index 0.",
+    "Flip it into place: Reverse the whole unsorted prefix to move the maximum from the front to its final position at the end. Any flip reverses only the selected prefix.",
+    "Shorten the unsorted prefix: Exclude the position just finalized and repeat until only one element remains.",
   ]
 };

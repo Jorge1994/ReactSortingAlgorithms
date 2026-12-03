@@ -27,11 +27,9 @@ export const bitonicSortInfo: AlgorithmInfo = {
   useCases: ['GPU/parallel sorting networks', 'Educational demonstrations of data-oblivious algorithms'],
   keyCharacteristics: ['Data-oblivious', 'Compare-exchange network', 'Requires power-of-two length'],
   phases: [
-    "Initial setup: Ensure array length is a power of two (this visualizer allows 16, 32, 64).",
-    "Form pairs: First passes form bitonic pairs (size 2) by comparing adjacent elements.",
-    "Merge blocks: Merge small bitonic blocks into larger ones (4, 8, ...) using compare-exchange passes.",
-    "Index pairing: Pairs are chosen with l = i ^ j—XOR pairing creates non-local exchanges across blocks.",
-    "Direction & stages: (i & k) selects ascending/descending order; k doubles each stage while j controls partner offsets.",
-    "Finalize: After final merges all elements are sorted. Complexity: O(n log² n); useful for parallel/hardware implementations.",
+    "Start with one-element blocks: The standard sorting network handles lengths that are powers of two. A one-element block is already sorted.",
+    "Build a bitonic block: Put an increasing block next to a decreasing block of the same size. This creates a block whose values rise and then fall, such as [1, 4, 7, 5].",
+    "Sort the bitonic block: Compare positions half a block apart. For an ascending merge, put the smaller value of each pair in the first half and the larger in the second. Repeat within each half, halving the distance each time. Reverse the comparison direction for a descending merge.",
+    "Double the block size: Merge neighboring blocks in alternating directions until a final ascending merge covers the whole array.",
   ]
 };

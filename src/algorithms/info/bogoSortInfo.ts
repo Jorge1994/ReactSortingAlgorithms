@@ -2,15 +2,15 @@ import type { AlgorithmInfo } from "../../types/algorithmInfo";
 
 export const bogoSortInfo: AlgorithmInfo = {
   name: "Bogo Sort",
-  description: "**Bogo Sort**, also known as **Permutation Sort** or **Stupid Sort**, represents the antithesis of algorithmic efficiency and serves as a humorous example in computer science education. The algorithm works by repeatedly shuffling the array randomly and then checking if it happens to be sorted. If not, it shuffles again, continuing this process until luck produces a sorted array. With an average time complexity of O((n+1)!), **Bogo Sort** is so inefficient that sorting just 10 elements would take over 3.6 million shuffles on average. For larger arrays, the expected runtime becomes astronomical - sorting 13 elements could take longer than the age of the universe. Despite its complete impracticality, **Bogo Sort** teaches important lessons about algorithm analysis, probability, and the importance of deterministic approaches to problem-solving.",
+  description: "**Bogo Sort** checks whether the array is ordered and repeatedly shuffles it until it is. With n distinct values and uniform independent shuffles, each attempt succeeds with probability 1/n!, so an initially unsorted array needs n! shuffles on average. For 10 distinct values that is 3,628,800 attempts. Duplicates increase the chance of success. The visualizer stops after 100 attempts.",
   complexity: {
-    time: { best: "O(n)", average: "O((n+1)!)", worst: "Unbounded" },
+    time: { best: "O(n)", average: "Θ(n·n!)", worst: "Unbounded" },
     space: { best: "O(1)", average: "O(1)", worst: "O(1)" },
     justifications: {
       timeComplexity: {
         best: "If the array is already sorted only n-1 comparisons are required to confirm order.",
-        average: "Requires checking many permutations; expected number of shuffles grows factorially with n.",
-        worst: "No practical upper bound — depends on random shuffles.",
+        average: "For distinct keys, n! shuffles are expected and each Fisher–Yates shuffle costs Θ(n).",
+        worst: "The uncapped algorithm has no finite worst-case bound; the visualizer stops after 100 attempts.",
       },
       spaceComplexity: {
         best: "Only small constant extra memory used for counters and swaps.",
@@ -39,9 +39,8 @@ export const bogoSortInfo: AlgorithmInfo = {
     "Factorial expected time",
   ],
   phases: [
-    "Initial check: compare adjacent elements to detect if already sorted",
-    "Shuffle phase: perform a random permutation of the array",
-    "Check phase: compare adjacent elements after each shuffle",
-    "Repeat until sorted or a safety cap is reached",
+    "Check the order: Scan adjacent pairs. If no pair is out of order, the array is sorted and the algorithm stops.",
+    "Shuffle the array: If an out-of-order pair exists, randomly rearrange the entire array.",
+    "Check again: Repeat the check and shuffle until the array is sorted. There is no fixed bound on the number of shuffles. The demo limits attempts and can stop with the array still unsorted.",
   ],
 };

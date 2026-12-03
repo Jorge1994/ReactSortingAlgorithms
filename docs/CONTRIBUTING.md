@@ -85,11 +85,9 @@ Before implementing, determine compatibility:
 Create file: `src/algorithms/core/yourAlgorithm.ts`
 
 ```typescript
-import type { SortStep } from '../../types';
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 
-function yourAlgorithmSteps(array: number[]): SortStep[] {
-  const steps: SortStep[] = [];
+function yourAlgorithmSteps(array: number[], steps: StepRecorder): void {
   const workingArray = [...array];
   let comparisons = 0;
   let swaps = 0;
@@ -152,7 +150,6 @@ function yourAlgorithmSteps(array: number[]): SortStep[] {
     metadata: { comparisons, swaps, currentPhase: 'Element in final position' }
   });
 
-  return steps;
 }
 
 export const yourAlgorithm = createSortingAlgorithm(

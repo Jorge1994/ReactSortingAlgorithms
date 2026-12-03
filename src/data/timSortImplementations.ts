@@ -9,8 +9,8 @@ export const timSortImplementations: AlgorithmImplementations = {
     `def min_run_length(n):
     """Compute a good value for minimum run length.
     If n < 32, return n (no slicing).
-    Otherwise, return an int k, 32 <= k <= 64, such that
-    n/k is close to, but strictly less than, an exact power of 2.
+    Otherwise, return an int k, 16 <= k <= 32, such that
+    n/k is a power of two or slightly below one.
     """
     r = 0
     while n >= 32:
@@ -59,8 +59,10 @@ def merge(arr, left, mid, right):
         j += 1
 
 def tim_sort(arr):
-    """Simplified Tim Sort implementation."""
+    """Sort fixed-size runs with insertion sort, then merge them."""
     n = len(arr)
+    if n < 2:
+        return arr
     min_run = min_run_length(n)
     
     # Sort individual subarrays of size min_run
@@ -163,6 +165,7 @@ public class TimSort {
         }
     }
     
+    // This example uses fixed-size runs followed by merges.
     public static void timSort(int[] arr) {
         int n = arr.length;
         int minRun = minRunLength(n);
@@ -214,7 +217,7 @@ public class TimSort {
     `function minRunLength(n) {
     // Compute a good value for minimum run length
     // If n < 32, return n (no slicing)
-    // Otherwise, return an int k, 32 <= k <= 64
+    // Otherwise, return an int k, 16 <= k <= 32
     let r = 0;
     while (n >= 32) {
         r |= n & 1;
@@ -268,6 +271,7 @@ function merge(arr, left, mid, right) {
     }
 }
 
+// This example uses fixed-size runs followed by merges.
 function timSort(arr) {
     // Simplified Tim Sort implementation
     const n = arr.length;

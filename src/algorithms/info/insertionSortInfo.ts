@@ -5,6 +5,7 @@ export const insertionSortInfo: AlgorithmInfo = {
   description: '**Insertion Sort** is an efficient algorithm for sorting small arrays and is the algorithm of choice for small datasets or as the final stage of sophisticated algorithms. It works similarly to how people sort playing cards in their hands - taking one card at a time and inserting it into its correct position among the already sorted cards. The algorithm maintains a sorted portion at the beginning of the array and repeatedly takes the next element from the unsorted portion, finding its correct position in the sorted portion through comparison and shifting. Despite its quadratic worst-case complexity, **Insertion Sort** is adaptive, stable, and performs exceptionally well on nearly sorted data.',
   
   stable: true,
+  adaptive: true,
   inPlace: true,
   online: true,
   
@@ -71,17 +72,8 @@ export const insertionSortInfo: AlgorithmInfo = {
   ],
 
   phases: [
-    'Foundation Building: Begin by considering the first element as an already sorted section, since any single element is naturally in order',
-    'Element Selection: Choose the next unsorted element to be placed into its correct position within the sorted section',
-    'Value Preservation: Remember the chosen element temporarily while making space for it in the sorted portion',
-    'Backward Exploration: Start examining the sorted section from right to left to find where the new element belongs',
-    'Comparison Process: Compare the chosen element with each element in the sorted section, moving from right to left',
-    'Space Creation: When encountering elements larger than our chosen element, shift them one position to the right to create insertion space',
-    'Continued Searching: Keep moving leftward through the sorted section, shifting larger elements as needed',
-    'Position Discovery: Identify the exact location where our chosen element should be inserted to maintain sorted order',
-    'Element Placement: Insert the chosen element into its determined correct position within the sorted section',
-    'Section Expansion: The sorted portion now grows by one element, extending the organized area of the array',
-    'Progress Verification: Confirm that all elements in the expanded sorted section are properly arranged in ascending order',
-    'Process Continuation: Repeat the insertion process for each remaining unsorted element until the entire array is sorted'
+    "Start with a sorted prefix: A prefix is the part of the array starting at the first element. Begin with a prefix of one element, which is already sorted.",
+    "Make room for the next value: Save the first value outside the prefix. Scan the prefix from right to left and shift every larger value one position to the right.",
+    "Insert and extend the prefix: Stop at the left edge or at a value less than or equal to the saved value. Insert into the open position. Repeat until the prefix covers the array.",
   ]
 };

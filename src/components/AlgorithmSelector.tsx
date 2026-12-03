@@ -62,7 +62,7 @@ export function AlgorithmSelector({ currentAlgorithm, onAlgorithmChange }: Algor
       {/* Current Algorithm Button */}
       <button
         onClick={handleToggleDropdown}
-        className="flex items-center gap-3 px-6 py-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl text-white hover:bg-white/15 transition-all duration-300 group min-w-[280px] sm:min-w-[320px]"
+        className="flex items-center gap-3 px-6 py-3 bg-[#1a1a1a] backdrop-blur-sm border border-white/20 rounded-xl text-white hover:border-[#646cff] transition-all duration-300 group min-w-[280px] sm:min-w-[320px]"
       >
   <AlgorithmIcon algorithmKey={currentAlgorithm} />
         <div className="text-left flex-1">
@@ -94,7 +94,7 @@ export function AlgorithmSelector({ currentAlgorithm, onAlgorithmChange }: Algor
                   <button
                     key={algorithmKey}
                     onClick={() => handleAlgorithmSelect(algorithmKey)}
-                    className="w-full flex items-center gap-4 px-4 py-4 rounded-lg transition-all duration-200 text-left group hover:bg-gray-50 border-2 border-transparent hover:shadow-sm bg-white"
+                    className="w-full flex items-center gap-4 px-4 py-4 rounded-lg transition-all duration-200 text-left group border-2 border-transparent hover:border-[#646cff] hover:shadow-sm bg-[#1a1a1a]"
                   >
                     <AlgorithmIcon algorithmKey={algorithmKey} />
                     <div className="flex-1 min-w-0">

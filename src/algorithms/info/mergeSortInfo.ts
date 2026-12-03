@@ -63,40 +63,9 @@ export const mergeSortInfo: AlgorithmInfo = {
     'Bottom-up merge approach available'
   ],
   phases: [
-      'Initial State: Display the unsorted array that needs to be sorted using divide-and-conquer approach',
-      
-      'Division Phase: Recursively divide the array into smaller subarrays until each subarray contains only one element',
-      
-      'Base Case Recognition: Identify when subarrays reach size 1 (already sorted by definition)',
-      
-      'Merge Preparation: Begin merging process by taking two adjacent sorted subarrays',
-      
-      'Comparison Phase: Compare the first elements of both subarrays to determine which is smaller',
-      
-      'Element Placement: Place the smaller element into the temporary merged array',
-      
-      'Pointer Advancement: Move the pointer in the subarray from which the element was taken',
-      
-      'Continued Merging: Repeat comparison and placement until one subarray is exhausted',
-      
-      'Remaining Elements: Copy all remaining elements from the non-exhausted subarray',
-      
-      'Subarray Completion: Mark the merged subarray as completed and sorted',
-      
-      'Level Completion: Continue merging until all subarrays at the current level are processed',
-      
-      'Recursive Ascension: Move up one level in the recursion tree and repeat the merge process',
-      
-      'Progressive Growth: Each merge level creates larger sorted subarrays',
-      
-      'Logarithmic Levels: The total number of merge levels is log₂(n) where n is array size',
-      
-      'Final Merge: The last merge combines two sorted halves into the final sorted array',
-      
-      'Completion Verification: Confirm that the entire array is now sorted in ascending order',
-      
-      'Performance Analysis: Count total comparisons (≈ n log n) and space usage (O(n) auxiliary arrays)',
-      
-      'Stability Demonstration: Show how equal elements maintain their relative order throughout the process'
+    "Divide the array: Split the array into two halves. Recursively sort each half. A portion of zero or one element is already sorted.",
+    "Merge two sorted halves: Compare the first remaining value from each half and take the smaller one. On ties, take the left value first to preserve the original order of equal keys.",
+    "Copy the remaining values: Once one half is exhausted, append the rest of the other half. The merged portion is sorted and can be used in the next merge.",
+    "Finish with the full array: The final merge combines the two sorted halves of the original array.",
   ]
 };

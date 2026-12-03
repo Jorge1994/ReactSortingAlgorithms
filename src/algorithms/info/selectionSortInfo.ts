@@ -17,8 +17,8 @@ export const selectionSortInfo: AlgorithmInfo = {
     },
     justifications: {
       timeComplexity: {
-        best: "Even when the array is already sorted, the algorithm must still scan the remaining unsorted portion to find the minimum element in each iteration, requiring n + (n-1) + (n-2) + ... + 1 = n(n+1)/2 ≈ O(n²) comparisons.",
-        average: "The algorithm always performs the same number of comparisons regardless of input order: for each of the n positions, it scans the remaining unsorted elements to find the minimum, resulting in n² comparisons.",
+        best: "Even when the array is already sorted, the algorithm must still scan the remaining unsorted portion to find the minimum element in each iteration, requiring (n−1) + (n−2) + … + 1 = n(n−1)/2 comparisons.",
+        average: "The algorithm always performs the same number of comparisons regardless of input order: for each of the n positions, it scans the remaining unsorted elements to find the minimum, resulting in exactly n(n−1)/2 comparisons.",
         worst: "The time complexity remains O(n²) as the algorithm's behavior doesn't change based on the initial order of elements - it always performs the same systematic selection process."
       },
       spaceComplexity: {
@@ -65,13 +65,8 @@ export const selectionSortInfo: AlgorithmInfo = {
   ],
   
   phases: [
-      "Initialize: Start with the entire array as unsorted, position pointer at the first element (index 0)",
-      "Search for Minimum: Scan through all remaining unsorted elements to find the smallest value",
-      "Track Minimum Index: Keep track of the index where the minimum element is located during the search",
-      "Swap Elements: Exchange the smallest element found with the first unsorted element, placing the minimum in its correct position",
-      "Mark as Sorted: The smallest element is now at the beginning of the unsorted portion and becomes part of the sorted section",
-      "Advance Position: Move the position pointer one step to the right, reducing the unsorted portion by one element",
-      "Repeat Process: Continue the process for the remaining unsorted elements until the entire array is sorted",
-      "Final State: When only one element remains unsorted, it's automatically in the correct position"
+    "Find the smallest remaining value: Scan the unsorted part and remember the index of its minimum.",
+    "Place the minimum: Swap it with the first unsorted value if their positions differ. That position is now final.",
+    "Advance the left boundary: Start the next scan one position to the right. When one position remains, its value is already in the correct place.",
   ]
 };

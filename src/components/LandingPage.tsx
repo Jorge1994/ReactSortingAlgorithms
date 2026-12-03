@@ -91,7 +91,7 @@ export function LandingPage() {
             {/* Logo - Now replaces the title */}
             <div className="mb-8">
               <img 
-                src="/icons/logo.png" 
+                src={import.meta.env.BASE_URL + 'icons/logo.png'}
                 alt="SortViz - Interactive Sorting Algorithm Visualizer" 
                 className="w-48 h-48 md:w-64 md:h-64 lg:w-80 lg:h-80 mx-auto object-contain drop-shadow-2xl hover:scale-105 transition-transform duration-300"
               />

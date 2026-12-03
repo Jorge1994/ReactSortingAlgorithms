@@ -140,19 +140,6 @@ const steps = algorithm.execute([3, 1, 4, 1, 5]);
 **Purpose**: Consistent algorithm creation with shared structure
 
 ```typescript
-// Template factory function
-export const createSortingAlgorithm = (
-  name: string,
-  description: string,
-  complexity: AlgorithmComplexity,
-  executeFunction: (array: number[]) => SortStep[]
-): SortingAlgorithm => ({
-  name,
-  description,
-  complexity,
-  execute: executeFunction
-});
-
 // Usage in algorithm files
 export const bubbleSort = createSortingAlgorithm(
   bubbleSortInfo.name,
@@ -161,6 +148,8 @@ export const bubbleSort = createSortingAlgorithm(
   bubbleSortSteps
 );
 ```
+
+Producers write each frame through a `StepRecorder`. The app uses `record(array, emit)` to compact frames as they arrive. Callers that need the full trace can use `execute(array)`.
 
 **Benefits**:
 - Consistent algorithm interface

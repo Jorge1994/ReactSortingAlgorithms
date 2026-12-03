@@ -27,9 +27,9 @@ export const cycleSortInfo: AlgorithmInfo = {
   useCases: ['When memory writes are significantly more expensive than reads'],
   keyCharacteristics: ['In-place', 'Minimizes writes', 'Unstable', 'Quadratic time'],
   phases: [
-    'Counting phase: determine final position for the current element by counting smaller elements to the right.',
-    'Placement phase: put the item in its correct position (this is one memory write).',
-    'Rotation phase: rotate the rest of the cycle until cycle_start is reached again.',
-    'Mark final positions as sorted.'
+    "Find a destination: Hold the value at the start of the current cycle. Count the smaller values to its right to find where its group of equal values begins.",
+    "Handle duplicates and place the value: If the held value is already in a valid position at the start, move on to the next start. Otherwise, skip positions that already hold an equal value. Write the held value into the first suitable position and keep the displaced value in hand.",
+    "Close the cycle: Find a destination for each displaced value in turn, using the same cycle start when counting. Stop the cycle once a value is written back into its starting position.",
+    "Advance to the next start: Repeat from the next index until all positions are in order.",
   ]
 };

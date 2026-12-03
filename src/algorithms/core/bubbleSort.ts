@@ -1,17 +1,16 @@
-import type { SortStep } from '../../types';
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { bubbleSortInfo } from '../info/bubbleSortInfo';
 
 /**
  * Bubble Sort implementation that generates visualization steps
  * Pure algorithm logic separated from theoretical information
  */
-const bubbleSortFunction = (arr: number[]): SortStep[] => {
+const bubbleSortFunction = (arr: number[], steps: StepRecorder): void => {
   const startTime = performance.now();
-  const steps: SortStep[] = [];
   const array = [...arr]; // Copy to avoid mutation
   let comparisons = 0;
   let swaps = 0;
+  let firstElementSorted = false;
 
   for (let i = 0; i < array.length - 1; i++) {
     let swapped = false;
@@ -61,6 +60,7 @@ const bubbleSortFunction = (arr: number[]): SortStep[] => {
 
     // Early termination if no swaps occurred
     if (!swapped) {
+      firstElementSorted = true;
       // Mark all remaining elements as sorted
       for (let k = 0; k < array.length - i - 1; k++) {
         steps.push({
@@ -78,18 +78,6 @@ const bubbleSortFunction = (arr: number[]): SortStep[] => {
     }
   }
 
-  // Ensure the first element is marked as sorted when algorithm completes naturally
-  // (not through early termination)
-  let firstElementSorted = false;
-  
-  // Check if first element was already marked in early termination
-  for (const step of steps) {
-    if (step.type === 'set-sorted' && step.indices.includes(0)) {
-      firstElementSorted = true;
-      break;
-    }
-  }
-  
   // If first element wasn't marked, mark it now
   if (!firstElementSorted) {
     const endTime = performance.now();
@@ -110,12 +98,10 @@ const bubbleSortFunction = (arr: number[]): SortStep[] => {
     // Add execution time to the last step if first element was already marked
     const endTime = performance.now();
     const executionTime = endTime - startTime;
-    if (steps.length > 0 && steps[steps.length - 1].metadata) {
-      steps[steps.length - 1].metadata!.executionTime = executionTime;
+    if (steps.last?.metadata) {
+      steps.last.metadata.executionTime = executionTime;
     }
   }
-
-  return steps;
 };
 
 /**

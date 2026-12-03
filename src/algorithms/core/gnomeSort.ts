@@ -1,15 +1,13 @@
-import type { SortStep } from '../../types';
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { gnomeSortInfo } from '../info/gnomeSortInfo';
 
 /**
  * Gnome Sort implementation generating visualization steps.
  * Pure algorithm (no React) and compatible with the project's SortStep model.
  */
-const gnomeSortFunction = (arr: number[]): SortStep[] => {
+const gnomeSortFunction = (arr: number[], steps: StepRecorder): void => {
   const start = performance.now();
   const array = [...arr];
-  const steps: SortStep[] = [];
   let comparisons = 0;
   let swaps = 0;
 
@@ -72,11 +70,9 @@ const gnomeSortFunction = (arr: number[]): SortStep[] => {
 
   const end = performance.now();
   const executionTime = end - start;
-  if (steps.length > 0 && steps[steps.length - 1].metadata) {
-    steps[steps.length - 1].metadata!.executionTime = executionTime;
+  if (steps.last?.metadata) {
+    steps.last.metadata.executionTime = executionTime;
   }
-
-  return steps;
 };
 
 export const gnomeSortAlgorithm = createSortingAlgorithm(

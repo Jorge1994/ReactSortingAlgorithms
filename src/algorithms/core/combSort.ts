@@ -1,9 +1,7 @@
-import { createSortingAlgorithm } from './templateAlgorithm';
-import type { SortStep } from '../../types';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { combSortInfo } from '../info/combSortInfo';
 
-function combSortSteps(array: number[]): SortStep[] {
-  const steps: SortStep[] = [];
+function combSortSteps(array: number[], steps: StepRecorder): void {
   const arr = [...array];
   const length = arr.length;
   const shrink = 1.3;
@@ -46,8 +44,6 @@ function combSortSteps(array: number[]): SortStep[] {
   for (let i = 0; i < length; i++) {
     steps.push({ type: 'set-sorted', indices: [i], array: [...arr], metadata: { comparisons, swaps } });
   }
-
-  return steps;
 }
 
 export const combSortAlgorithm = createSortingAlgorithm(

@@ -2,15 +2,15 @@ import type { AlgorithmInfo } from '../../types/algorithmInfo';
 
 export const stoogeSortInfo: AlgorithmInfo = {
   name: 'Stooge Sort',
-  description: '**Stooge Sort** is deliberately one of the most inefficient sorting algorithms ever devised, serving as an important lesson in how not to design algorithms. Named after the Three Stooges comedy trio, this recursive algorithm follows a bizarre strategy: it sorts the first two-thirds of the array, then the last two-thirds, and then the first two-thirds again. The algorithm\'s time complexity of O(n^2.7) makes it significantly slower than even naive algorithms like **Bubble Sort**. Despite its terrible performance, **Stooge Sort** is mathematically fascinating as it demonstrates how recursive algorithms can be analyzed using recurrence relations, and it serves as a cautionary tale in algorithm design courses. Its existence proves that not all recursive divide-and-conquer approaches lead to efficient solutions.',
+  description: "**Stooge Sort** compares the ends of a segment, swaps them if needed, then recursively sorts its first two thirds, last two thirds, and first two thirds again. The overlapping calls give a running time of Θ(n^log₁.₅(3)), with exponent approximately 2.7095.",
   complexity: {
-    time: { best: 'O(n²·⁷)', average: 'O(n²·⁷)', worst: 'O(n²·⁷)' },
-    space: { best: 'O(n)', average: 'O(n)', worst: 'O(n)' },
+    time: { best: 'Θ(n^log₁.₅(3))', average: 'Θ(n^log₁.₅(3))', worst: 'Θ(n^log₁.₅(3))' },
+    space: { best: 'Θ(log n)', average: 'Θ(log n)', worst: 'Θ(log n)' },
     justifications: {
       timeComplexity: {
-        best: 'The recurrence relation T(n) = 3T(2n/3) + O(1) applies in all cases. Using the Master Theorem with a=3, b=3/2, and f(n)=O(1), we get T(n) = O(n^log₃/₂(3)) = O(n^2.7095...).',
-        average: 'The recursive structure creates the same number of function calls regardless of input order, maintaining the O(n^2.7) complexity derived from the recurrence relation.',
-        worst: 'Even in worst case, the algorithm follows the same recursive pattern: sort first 2/3, sort last 2/3, sort first 2/3 again, resulting in the same O(n^2.7) complexity.'
+        best: 'The recurrence relation T(n) = 3T(2n/3) + O(1) applies in all cases. Using the Master Theorem with a=3, b=3/2, and f(n)=O(1), we get T(n) = Θ(n^log₁.₅(3)), with exponent approximately 2.7095.',
+        average: 'The recursive structure creates the same number of function calls regardless of input order, maintaining the Θ(n^log₁.₅(3)) complexity derived from the recurrence relation.',
+        worst: 'Even in worst case, the algorithm follows the same recursive pattern: sort first 2/3, sort last 2/3, sort first 2/3 again, resulting in the same Θ(n^log₁.₅(3)) complexity.'
       },
       spaceComplexity: {
         best: 'The recursion depth follows log₃/₂(n) = O(log n) due to the 2/3 reduction factor, requiring logarithmic space for the call stack.',
@@ -20,16 +20,15 @@ export const stoogeSortInfo: AlgorithmInfo = {
     }
   },
   stable: false,
-  inPlace: false,
+  inPlace: true,
   online: false,
   advantages: ['Very simple to describe and implement', 'Good for demonstrating recursion and poor algorithm design'],
   disadvantages: ['Extremely inefficient', 'Not suitable for practical use'],
   useCases: ['Educational demonstration of recursion and algorithm analysis'],
-  keyCharacteristics: ['Recursive', 'Divide into overlapping sections (2/3)', 'Poor time complexity ~ O(n²·⁷)'],
+  keyCharacteristics: ['Recursive', 'Divide into overlapping sections (2/3)', 'Poor time complexity ~ Θ(n^log₁.₅(3))'],
   phases: [
-    'Compare and swap the first and last elements of the current segment',
-    'Recursively sort the first 2/3 of the segment',
-    'Recursively sort the last 2/3 of the segment',
-    'Recursively sort the first 2/3 again to finish'
+    "Order the endpoints: For the current portion, swap the first and last values if the first is greater. Stop here when the portion has at most two elements.",
+    "Sort two overlapping portions: Recursively sort the first two thirds, then the last two thirds. Round each portion's length up. For five elements, this means sorting the first four, then the last four.",
+    "Sort the first portion again: Recursively sort the first two thirds once more. This repairs any disorder introduced into the shared positions during the second call.",
   ]
 };

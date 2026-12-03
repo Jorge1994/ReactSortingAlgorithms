@@ -1,207 +1,50 @@
-import { useState, useEffect } from 'react';
 import type { SortStepDetails } from '../types';
+import { CountStrip, DistributionStage, SortingLane } from './DistributionStage';
 import { VisualizerTemplate } from './VisualizerTemplate';
-import CountCard from './CountCard';
 
 interface CountingSortVisualizerProps {
   displayArray: number[];
   steps: SortStepDetails[];
   currentStep: number;
+  animationSpeed: number;
 }
 
-export function CountingSortVisualizer({ 
-  displayArray,
-  steps,
-  currentStep,
+const phaseLabels: Partial<Record<SortStepDetails['type'], string>> = {
+  'counting-phase': 'Prepare',
+  'count-increment': 'Count values',
+  'count-prefix': 'Accumulate counts',
+  'count-placement': 'Write output',
+  'set-sorted': 'Sorted',
+};
+
+export function CountingSortVisualizer({
+  displayArray, steps, currentStep, animationSpeed,
 }: CountingSortVisualizerProps) {
-  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024);
-  
-  // Current state for visualization
-  const step = currentStep > 0 ? steps[currentStep] : undefined;
-  const currentCountArray = step?.metadata?.countArray ?? [];
-  const currentOutputArray = step?.metadata?.outputArray ?? [];
-  const currentPhase = step?.metadata?.currentPhase ?? '';
-  const highlightedIndices = step?.indices ?? [];
-  const currentValue = step?.metadata?.currentValue;
-  const countIndex = step?.metadata?.countIndex;
-
-  // Handle window resize
-  useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  const getElementColor = (index: number, arrayType: 'original' | 'output') => {
-    if (arrayType === 'original' && highlightedIndices.includes(index)) {
-      return '#3B82F6'; // Blue for currently processing
-    }
-    if (arrayType === 'output') {
-      return '#10B981'; // Green for output elements
-    }
-    return '#6B7280'; // Gray for unprocessed
-  };
-
-  const renderCountTable = (countArray: number[]) => {
-    if (countArray.length === 0) return null;
-
-    // Find the min value to calculate the actual values being represented
-    const minValue = Math.min(...displayArray);
-
-    return (
-      <div className="mb-4">
-        <h4 className="text-lg font-semibold mb-2 text-gray-800">Count Array</h4>
-        <div className="bg-white/5 border border-white/10 rounded-lg p-3 shadow-sm w-full">
-          <div className="flex items-center gap-3 text-sm text-slate-400 mb-2">
-            <span className="uppercase tracking-wide">Values →</span>
-            <span className="ml-2 text-xs text-slate-300">(min value offset applied)</span>
-          </div>
-          <div className="flex flex-wrap justify-center gap-3">
-            {/* Legend card at start: explains the two rows (Value / Count) */}
-            <CountCard key="legend-value-count" topLabel="Value" bottomValue="Count" compact minWidth="52px" />
-            {countArray.map((count, index) => {
-              const isActive = countIndex === index;
-              return (
-                <CountCard
-                  key={`count-${index}`}
-                  topLabel={index + minValue}
-                  bottomValue={count}
-                  activeState={isActive ? 'primary' : undefined}
-                  minWidth="52px"
-                />
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  const renderArray = (array: number[], title: string, arrayType: 'original' | 'output') => {
-    const maxValue = Math.max(...array.filter(v => v !== undefined && v !== 0 && !isNaN(v)));
-    const effectiveMaxValue = maxValue > 0 ? maxValue : 1;
-    
-    // Reduced height for better viewport fitting
-    const containerHeight = '200px';
-    const maxBarHeight = 120;
-    
-    return (
-      <div className="mb-2">
-        <h4 className="text-lg font-semibold mb-2 text-gray-800">{title}</h4>
-        <div className="relative overflow-hidden">
-          {/* Array container */}
-          <div 
-            className="array-container relative w-full flex items-end justify-center px-4 sm:px-6 md:px-8 py-2"
-            style={{ 
-              height: containerHeight,
-              paddingBottom: '25px',
-              paddingTop: '15px',
-              gap: array.length > 15 ? '1px' : '2px'
-            }}
-          >
-            {array.map((value, index) => {
-              const displayValue = arrayType === 'output' && (value === undefined || value === 0) ? 0 : (value || 0);
-              const isEmpty = arrayType === 'output' && (value === undefined || value === 0);
-              
-              // Calculate reasonable width based on array size and screen
-              const isMobile = windowWidth < 640;
-              const isTablet = windowWidth >= 640 && windowWidth < 1024;
-              
-              const baseWidth = Math.max(
-                1,
-                Math.min(
-                  isMobile ? 15 : isTablet ? 25 : 40,
-                  Math.floor((windowWidth - 100) / array.length)
-                )
-              );
-              
-              return (
-                <div
-                  key={`${arrayType}-${index}-${value}`}
-                  className="group relative flex flex-col items-center"
-                  style={{ 
-                    flex: '1 1 0',
-                    maxWidth: `${baseWidth}px`,
-                    minWidth: '1px'
-                  }}
-                >
-                  {/* Bar */}
-                  <div
-                    className={`relative rounded-t-xl transition-all duration-500 ease-out`}
-                    style={{
-                      width: '100%',
-                      height: isEmpty ? '20px' : `${Math.max(12, (Math.abs(displayValue) / effectiveMaxValue) * maxBarHeight)}px`,
-                      backgroundColor: getElementColor(index, arrayType),
-                      minHeight: '12px',
-                      opacity: isEmpty ? 0.3 : 1,
-                      boxShadow: currentValue === value && arrayType === 'original' && highlightedIndices.includes(index) 
-                        ? '0 0 20px rgba(59, 130, 246, 0.5)' 
-                        : '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
-                    }}
-                  >
-                    {/* Shine effect */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-white/30 via-white/10 to-transparent rounded-t-xl"></div>
-                    
-                    {/* Animated pulse effect for active elements */}
-                    {currentValue === value && arrayType === 'original' && highlightedIndices.includes(index) && (
-                      <div className="absolute inset-0 bg-white/20 rounded-t-xl animate-pulse"></div>
-                    )}
-                  </div>
-                  
-                  {/* Value at bottom - always show for counting sort since max is 50 */}
-                  {array.length <= 50 && baseWidth > 6 && (
-                    <div className="mt-2 sm:mt-3 px-1 py-1 bg-white rounded-lg border border-slate-200 shadow-sm">
-                      <span className="text-xs font-semibold text-slate-700">
-                        {isEmpty ? '-' : displayValue}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  // Use VisualizerTemplate's built-in StatisticsPanel (configured below)
+  const step = steps[currentStep];
+  const sourceIndex = step?.type === 'count-increment' || step?.type === 'count-placement' ? step.indices[0] : undefined;
+  const targetIndex = step?.metadata?.toPosition;
+  const transfer = sourceIndex !== undefined && targetIndex !== undefined
+    ? { from: 'input-' + sourceIndex, to: 'output-' + targetIndex }
+    : undefined;
+  const counts = step?.metadata?.countArray;
+  const output = step?.metadata?.outputArray ?? Array<undefined>(displayArray.length).fill(undefined);
 
   return (
-    <VisualizerTemplate
-      currentStepData={steps[currentStep]}
-      currentStep={currentStep}
-      totalSteps={steps.length}
-      showColorLegend={false}
-      showComparisonsAndSwaps={false}
-    >
-      <div className="space-y-6">
-        {/* Current phase indicator */}
-        {currentPhase && (
-          <div className="mb-6 p-4 bg-blue-50 rounded-lg">
-            <h3 className="text-lg font-semibold text-blue-800 mb-2">Current Phase:</h3>
-            <p className="text-blue-700">{currentPhase}</p>
-            {currentValue !== undefined && (
-              <p className="text-sm text-blue-600 mt-1">
-                Processing value: <span className="font-bold">{currentValue}</span>
-              </p>
-            )}
-          </div>
+    <VisualizerTemplate currentStepData={step} currentStep={currentStep} totalSteps={steps.length}
+      showColorLegend={false} showComparisonsAndSwaps={false}>
+      <DistributionStage
+        label="Counting Sort"
+        phase={step ? phaseLabels[step.type] ?? 'Counting' : 'Ready'}
+        description={step?.metadata?.currentPhase ?? 'Press Play to count each value and build the sorted output.'}
+        steps={steps} currentStep={currentStep} animationSpeed={animationSpeed} transfer={transfer}
+      >
+        <SortingLane name="input" label="Input array" values={displayArray} sourceIndex={sourceIndex} />
+        <SortingLane name="output" label="Sorted output" values={output} targetIndex={targetIndex} tone="sorted" />
+        {counts && (
+          <CountStrip counts={counts} activeIndex={step?.metadata?.countIndex} offset={Math.min(...displayArray)}
+            label={step?.type === 'count-increment' ? 'Value counts' : 'Counts and output positions'} />
         )}
-
-        {/* Array visualizations */}
-        <div className="space-y-1">
-          {renderArray(displayArray, '', 'original')}
-          
-          {currentCountArray.length > 0 && 
-            renderCountTable(currentCountArray)
-          }
-          
-          {currentOutputArray.length > 0 && 
-            renderArray(currentOutputArray, 'Output Array', 'output')
-          }
-        </div>
-      </div>
+      </DistributionStage>
     </VisualizerTemplate>
   );
 }

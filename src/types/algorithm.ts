@@ -7,6 +7,7 @@ export interface SortStep {
   metadata?: {
     comparisons: number;
     swaps: number;
+    writes?: number;
     currentPhase?: string;
     stopReason?: string;
     executionTime?: number; // in milliseconds
@@ -55,5 +56,6 @@ export interface SortingAlgorithm {
   name: string;
   description: string;
   execute: (array: number[]) => SortStep[];
+  record: (array: number[], emit: (step: SortStep) => void) => void;
   complexity: AlgorithmComplexity;
 }

@@ -1,5 +1,4 @@
-import type { SortStep } from '../../types';
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { mergeSortInfo } from '../info/mergeSortInfo';
 
 /**
@@ -7,11 +6,10 @@ import { mergeSortInfo } from '../info/mergeSortInfo';
  * Pure algorithm logic separated from theoretical information
  */
 
-function mergeSortSteps(array: number[]): SortStep[] {
-  const steps: SortStep[] = [];
+function mergeSortSteps(array: number[], steps: StepRecorder): void {
   const workingArray = [...array];
   let comparisons = 0;
-  let swaps = 0;
+  let writes = 0;
 
   // Add initial state
   steps.push({
@@ -20,7 +18,8 @@ function mergeSortSteps(array: number[]): SortStep[] {
     array: [...workingArray],
     metadata: {
       comparisons,
-      swaps,
+      swaps: 0,
+      writes,
       currentPhase: 'Initial array - starting divide and conquer approach'
     }
   });
@@ -37,7 +36,8 @@ function mergeSortSteps(array: number[]): SortStep[] {
       array: [...workingArray],
       metadata: {
         comparisons,
-        swaps,
+        swaps: 0,
+        writes,
         currentPhase: `Dividing: Splitting array from index ${left} to ${right} at position ${mid}`
       }
     });
@@ -70,7 +70,8 @@ function mergeSortSteps(array: number[]): SortStep[] {
       array: [...workingArray],
       metadata: {
         comparisons,
-        swaps,
+        swaps: 0,
+        writes,
         currentPhase: `About to merge: Left [${L.join(', ')}] with Right [${R.join(', ')}]`
       }
     });
@@ -86,7 +87,8 @@ function mergeSortSteps(array: number[]): SortStep[] {
       array: [...workingArray],
       metadata: {
         comparisons,
-        swaps,
+        swaps: 0,
+        writes,
         currentPhase: `Cleared merge area - preparing to place elements one by one`
       }
     });
@@ -107,12 +109,13 @@ function mergeSortSteps(array: number[]): SortStep[] {
       } else {
         selectedValue = R[j];
         fromArray = 'right';
-        swaps++;
+
         j++;
       }
 
       // Place the selected element
       workingArray[k] = selectedValue;
+      writes++;
       
       steps.push({
         type: 'move',
@@ -120,7 +123,8 @@ function mergeSortSteps(array: number[]): SortStep[] {
         array: [...workingArray],
         metadata: {
           comparisons,
-          swaps,
+          swaps: 0,
+          writes,
           currentPhase: `Placing ${selectedValue} from ${fromArray} array at position ${k}`,
           fromValue: selectedValue,
           toPosition: k
@@ -133,6 +137,7 @@ function mergeSortSteps(array: number[]): SortStep[] {
     // Place remaining elements from left array
     while (i < n1) {
       workingArray[k] = L[i];
+      writes++;
       
       steps.push({
         type: 'move',
@@ -140,7 +145,8 @@ function mergeSortSteps(array: number[]): SortStep[] {
         array: [...workingArray],
         metadata: {
           comparisons,
-          swaps,
+          swaps: 0,
+          writes,
           currentPhase: `Placing remaining ${L[i]} from left array at position ${k}`,
           fromValue: L[i],
           toPosition: k
@@ -154,6 +160,7 @@ function mergeSortSteps(array: number[]): SortStep[] {
     // Place remaining elements from right array
     while (j < n2) {
       workingArray[k] = R[j];
+      writes++;
       
       steps.push({
         type: 'move',
@@ -161,7 +168,8 @@ function mergeSortSteps(array: number[]): SortStep[] {
         array: [...workingArray],
         metadata: {
           comparisons,
-          swaps,
+          swaps: 0,
+          writes,
           currentPhase: `Placing remaining ${R[j]} from right array at position ${k}`,
           fromValue: R[j],
           toPosition: k
@@ -184,7 +192,8 @@ function mergeSortSteps(array: number[]): SortStep[] {
       array: [...workingArray],
       metadata: {
         comparisons,
-        swaps,
+        swaps: 0,
+        writes,
         currentPhase: `Merge complete for range [${left}-${right}]: section is now sorted`
       }
     });
@@ -200,12 +209,11 @@ function mergeSortSteps(array: number[]): SortStep[] {
     array: [...workingArray],
     metadata: {
       comparisons,
-      swaps,
+      swaps: 0,
+      writes,
       currentPhase: 'Merge Sort complete - entire array is sorted'
     }
   });
-
-  return steps;
 }
 
 export const mergeSort = createSortingAlgorithm(

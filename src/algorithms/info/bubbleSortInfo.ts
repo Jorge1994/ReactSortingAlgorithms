@@ -21,9 +21,9 @@ export const bubbleSortInfo: AlgorithmInfo = {
     },
     justifications: {
       timeComplexity: {
-        best: "When the array is already sorted, the algorithm only needs one pass through the array (n comparisons) to detect that no swaps are needed, allowing early termination.",
+        best: "When the array is already sorted, the algorithm only needs one pass through the array (n−1 comparisons) to detect that no swaps are needed, allowing early termination.",
         average: "On average, the algorithm performs n passes, each requiring approximately n/2 comparisons and swaps, resulting in n × n/2 ≈ O(n²) operations.",
-        worst: "When the array is sorted in reverse order, every element must be moved to its final position through multiple swaps, requiring n passes with n comparisons each, totaling n² operations."
+        worst: "When the array is sorted in reverse order, every element must be moved to its final position through multiple swaps, requiring n(n−1)/2 comparisons and the same number of swaps."
       },
       spaceComplexity: {
         best: "The algorithm only uses a constant amount of extra memory for temporary variables (like swap variables and loop counters), regardless of input size.",
@@ -34,6 +34,7 @@ export const bubbleSortInfo: AlgorithmInfo = {
   },
 
   stable: true,
+  adaptive: true,
   inPlace: true,
   online: false,
 
@@ -68,15 +69,8 @@ export const bubbleSortInfo: AlgorithmInfo = {
   ],
 
   phases: [
-    "Initial Setup: Start with the unsorted array and begin the first pass from the leftmost position",
-    "Pass Initialization: Begin a new pass through the array, starting from the first element",
-    "Adjacent Comparison: Compare each pair of adjacent elements moving from left to right",
-    "Swap Decision: If the left element is greater than the right element, swap them to maintain ascending order",
-    "Position Advancement: Move to the next pair of adjacent elements and repeat the comparison",
-    "Bubbling Effect: Larger elements gradually 'bubble up' towards the end of the array with each comparison",
-    "Pass Completion: After each complete pass, the largest unsorted element reaches its final sorted position",
-    "Boundary Reduction: In subsequent passes, ignore the already sorted elements at the end to improve efficiency",
-    "Optimization Check: If no swaps occurred during a pass, the array is sorted and the algorithm terminates early",
-    "Final Verification: Continue until all elements are in their correct sorted positions"
+    "Compare adjacent values: Scan the unsorted portion from left to right. Swap a pair whenever the left value is greater than the right one.",
+    "Fix the rightmost position: After a pass, the largest value in the unsorted portion is at its right end. Leave that position out of the next pass.",
+    "Repeat or stop early: Repeat on the shorter portion. If a full pass makes no swaps, the remaining values are already in order.",
   ]
 };

@@ -1,3 +1,4 @@
+import { NotFoundPage } from './NotFoundPage';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { type AlgorithmKey } from '../algorithms/registry';
@@ -76,7 +77,7 @@ function AlgorithmDetails({ algorithmInfo, isExpanded = false }: { algorithmInfo
               <div className="bg-gradient-to-r from-purple-900/50 to-purple-800/50 rounded-xl p-6 border border-purple-700/50">
                 <h4 className="font-semibold text-purple-300 mb-4 flex items-center gap-2">
                   <span className="text-xl">💾</span>
-                  Space Complexity
+                  Auxiliary Space
                 </h4>
                 {/* Replicate Time Complexity mechanics for Space Complexity: Best / Average / Worst */}
                 <div className="space-y-4">
@@ -168,8 +169,8 @@ function AlgorithmDetails({ algorithmInfo, isExpanded = false }: { algorithmInfo
                   <p className="text-sm text-slate-400 leading-relaxed">
                     {algorithmInfo.memoryUsage ? algorithmInfo.memoryUsage : (
                       algorithmInfo.inPlace 
-                        ? 'Sorts elements within the original array using only O(1) extra space'
-                        : 'Requires additional memory proportional to the input size'
+                        ? 'Reorders elements within the original array. The auxiliary-space analysis includes any recursion stack.'
+                        : 'Uses additional buffers or a separate output array'
                     )}
                   </p>
                 </div>
@@ -313,22 +314,7 @@ const fadeInUp = {
 export function AlgorithmDetailsPage() {
   const { algorithm } = useParams<{ algorithm: string }>();
   
-  if (!algorithm || !(algorithm in algorithmInfoRegistry)) {
-    return (
-      <div className="min-h-screen bg-slate-900 text-white flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold mb-4">Algorithm Not Found</h1>
-          <p className="text-slate-400 mb-8">The requested algorithm could not be found.</p>
-          <Link
-            to="/"
-            className="px-6 py-3 bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 rounded-lg font-semibold transition-all duration-200 hover:scale-105"
-          >
-            Back to Home
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  if (!algorithm || !Object.hasOwn(algorithmInfoRegistry, algorithm)) return <NotFoundPage algorithm />;
 
   const algorithmKey = algorithm as AlgorithmKey;
   const algorithmInfo = algorithmInfoRegistry[algorithmKey];

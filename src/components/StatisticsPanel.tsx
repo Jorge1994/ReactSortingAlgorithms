@@ -17,47 +17,39 @@ export function StatisticsPanel({ currentStepData, currentStep, totalSteps, show
           {currentStepData.metadata.stopReason}
         </p>
       )}
-      {/* Progress indicator */}
       <div className="w-full max-w-md">
         <div className="flex items-center justify-between text-sm text-slate-300 mb-2">
           <span>Progress</span>
           <span>{currentStep + 1} / {totalSteps}</span>
         </div>
-        <div className="w-full bg-slate-700 rounded-full h-2 overflow-hidden">
-          <div 
-            className="h-2 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full transition-all duration-300 ease-out"
-            style={{ width: `${((currentStep + 1) / totalSteps) * 100}%` }}
-          ></div>
+        <div
+          role="progressbar"
+          aria-label="Animation progress"
+          aria-valuemin={0}
+          aria-valuemax={totalSteps}
+          aria-valuenow={currentStep + 1}
+          className="w-full overflow-hidden rounded-full bg-slate-800"
+        >
+          <div
+            className="h-1.5 rounded-full bg-[#41627c] motion-safe:transition-[width]"
+            style={{ width: ((currentStep + 1) / totalSteps) * 100 + '%' }}
+          />
         </div>
       </div>
-      
-      {/* Statistics cards */}
+
       {showComparisonsAndSwaps && (
-        <div className="flex flex-wrap justify-center gap-4">
-          <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-4 min-w-[140px] shadow-lg">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center shadow-sm">
-                <span className="text-white text-lg">⚖️</span>
-              </div>
-              <div>
-                <div className="text-xs font-medium text-blue-300 uppercase tracking-wide">Comparisons</div>
-                <div className="text-2xl font-bold text-white">{currentStepData.metadata?.comparisons || 0}</div>
-              </div>
-            </div>
+        <dl className="flex flex-wrap justify-center gap-3 text-sm text-slate-300">
+          <div className="flex min-w-32 justify-between gap-3 rounded-lg border border-slate-700 bg-slate-800/60 px-3 py-2">
+            <dt>Comparisons</dt>
+            <dd className="font-semibold tabular-nums text-slate-200">{currentStepData.metadata?.comparisons ?? 0}</dd>
           </div>
-          
-          <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-4 min-w-[140px] shadow-lg">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-rose-500 rounded-lg flex items-center justify-center shadow-sm">
-                <span className="text-white text-lg">🔄</span>
-              </div>
-              <div>
-                <div className="text-xs font-medium text-rose-300 uppercase tracking-wide">Swaps</div>
-                <div className="text-2xl font-bold text-white">{currentStepData.metadata?.swaps || 0}</div>
-              </div>
-            </div>
+          <div className="flex min-w-32 justify-between gap-3 rounded-lg border border-slate-700 bg-slate-800/60 px-3 py-2">
+            <dt>{currentStepData.metadata?.writes === undefined ? 'Swaps' : 'Writes'}</dt>
+            <dd className="font-semibold tabular-nums text-slate-200">
+              {currentStepData.metadata?.writes ?? currentStepData.metadata?.swaps ?? 0}
+            </dd>
           </div>
-        </div>
+        </dl>
       )}
     </div>
   );

@@ -9,6 +9,7 @@ import { RadixSortVisualizer } from './RadixSortVisualizer';
 import { BucketSortVisualizer } from './BucketSortVisualizer';
 import { CombinedControls } from './CombinedControls';
 import { Footer } from './Footer';
+import { NotFoundPage } from './NotFoundPage';
 
 const ImplementationSection = lazy(() => import('./ImplementationSection'));
 
@@ -20,9 +21,11 @@ const specializedVisualizers: Partial<Record<AlgorithmKey, typeof ArrayVisualize
 
 export default function VisualizerPage() {
   const { algorithm } = useParams<{ algorithm: string }>();
-  const currentAlgorithm = algorithm && Object.hasOwn(algorithmRegistry, algorithm)
-    ? algorithm as AlgorithmKey
-    : 'bubble-sort';
+  if (!algorithm || !Object.hasOwn(algorithmRegistry, algorithm)) return <NotFoundPage algorithm />;
+  return <AlgorithmVisualization algorithm={algorithm as AlgorithmKey} />;
+}
+
+function AlgorithmVisualization({ algorithm: currentAlgorithm }: { algorithm: AlgorithmKey }) {
   const Visualizer = specializedVisualizers[currentAlgorithm] ?? ArrayVisualizer;
   const navigate = useNavigate();
   const [showImplementations, setShowImplementations] = useState(false);
@@ -33,6 +36,7 @@ export default function VisualizerPage() {
     steps,
     currentStep,
     isPlaying,
+    isCompleted,
     animationSpeed,
     generateNewArray,
     playAnimation,
@@ -76,6 +80,7 @@ export default function VisualizerPage() {
               onPrev={prevStep}
               onReset={reset}
               isPlaying={isPlaying}
+              isCompleted={isCompleted}
               canPlayNext={canPlayNext}
               canPlayPrev={canPlayPrev}
               animationSpeed={animationSpeed}
@@ -84,7 +89,13 @@ export default function VisualizerPage() {
         </section>
 
         <section className="w-full">
-          <Visualizer initialArray={array} displayArray={displayArray} steps={steps} currentStep={currentStep} />
+          <Visualizer
+            initialArray={array}
+            displayArray={displayArray}
+            steps={steps}
+            currentStep={currentStep}
+            animationSpeed={animationSpeed}
+          />
         </section>
 
         <details

@@ -64,21 +64,9 @@ export const introsortInfo: AlgorithmInfo = {
     "Industry-standard algorithm used in major programming language libraries"
   ],
   phases: [
-      "Initialization: Calculate depth limit (2 × log₂(n)) to prevent worst-case quicksort behavior",
-      "Algorithm Selection: Choose sorting method based on subarray size and recursion depth",
-      "Quicksort Phase: Use median-of-three pivot selection for efficient partitioning",
-      "Partition Process: Move elements smaller than pivot to left, larger to right",
-      "Depth Monitoring: Track recursion depth to detect potential performance degradation", 
-      "Heapsort Transition: Switch to heapsort when depth limit reached to guarantee O(n log n)",
-      "Heap Construction: Build max-heap structure for guaranteed logarithmic performance",
-      "Heap Extraction: Extract maximum elements one by one to complete sorting",
-      "Small Array Detection: Identify subarrays with 16 or fewer elements",
-      "Insertion Sort Optimization: Use insertion sort for small subarrays due to low overhead",
-      "Sequential Insertion: Insert each element into its correct position within sorted portion",
-      "Recursive Subdivision: Divide larger problems into smaller, more manageable subproblems",
-      "Performance Guarantee: Maintain O(n log n) bound regardless of input distribution",
-      "Cache Optimization: Leverage quicksort's excellent memory locality for performance",
-      "Adaptive Behavior: Algorithm automatically adjusts strategy based on runtime conditions",
-      "Final Verification: Ensure all elements are properly positioned in sorted order"
+    "Set a depth limit: Give Quicksort a recursion budget based on the input length. A common choice, used in the demo, is twice the integer part of log₂(n).",
+    "Handle small portions directly: Use Insertion Sort when the current portion has few elements. This avoids the overhead of further partitioning.",
+    "Switch when the depth limit is reached: If a larger portion still needs sorting and the depth budget is exhausted, sort that portion with Heap Sort. This bounds the worst-case running time.",
+    "Partition and continue otherwise: Choose a pivot and partition the current portion around it. The pivot reaches a final position. Apply the same decision to each side with the remaining depth reduced by one.",
   ]
 };

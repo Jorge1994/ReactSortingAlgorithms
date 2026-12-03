@@ -11,7 +11,7 @@ export function Footer() {
           {/* Left side - Author info */}
           <div className="flex flex-col items-center md:items-start text-center md:text-left">
             <img 
-              src="/icons/logo.png" 
+              src={import.meta.env.BASE_URL + 'icons/logo.png'}
               alt="SortViz Logo" 
               className="w-24 h-24 md:w-28 md:h-28 object-contain drop-shadow-lg"
             />

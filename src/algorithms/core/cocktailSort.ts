@@ -1,13 +1,11 @@
-import type { SortStep } from '../../types';
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { cocktailSortInfo } from '../info/cocktailSortInfo';
 
 /**
  * Cocktail Shaker Sort (bidirectional bubble sort) implementation that generates visualization steps
  */
-const cocktailSortFunction = (arr: number[]): SortStep[] => {
+const cocktailSortFunction = (arr: number[], steps: StepRecorder): void => {
   const startTime = performance.now();
-  const steps: SortStep[] = [];
   const array = [...arr];
   let comparisons = 0;
   let swaps = 0;
@@ -91,18 +89,16 @@ const cocktailSortFunction = (arr: number[]): SortStep[] => {
   const endTime = performance.now();
   const executionTime = endTime - startTime;
 
-  if (steps.length === 0) {
+  if (!steps.last) {
     // Empty or single-element array - mark if needed
     if (array.length > 0) {
       steps.push({ type: 'set-sorted', indices: [0], array: [...array], metadata: { comparisons, swaps, currentPhase: 'Single element or empty array', executionTime } });
     }
   } else {
-    if (steps[steps.length - 1].metadata) {
-      steps[steps.length - 1].metadata!.executionTime = executionTime;
+    if (steps.last.metadata) {
+      steps.last.metadata.executionTime = executionTime;
     }
   }
-
-  return steps;
 };
 
 export const cocktailSortAlgorithm = createSortingAlgorithm(

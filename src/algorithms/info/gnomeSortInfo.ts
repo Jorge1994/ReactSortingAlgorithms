@@ -4,6 +4,7 @@ export const gnomeSortInfo: AlgorithmInfo = {
   name: "Gnome Sort",
   description: "**Gnome Sort**, also known as **Stupid Sort**, is a delightfully simple sorting algorithm that mimics the way a garden gnome might sort a line of flower pots. Similar to **Insertion Sort** in its approach of building a sorted portion one element at a time, **Gnome Sort** uses a different strategy: it moves forward through the array, and whenever it encounters two adjacent elements that are out of order, it swaps them and steps backward to check if the newly placed element needs to be moved further back. This process continues until the element finds its correct position, at which point the algorithm resumes moving forward. While **Gnome Sort** has the same time complexity as **Bubble Sort**, its straightforward logic makes it one of the easiest sorting algorithms to understand and implement. The algorithm is adaptive, performing significantly better on partially sorted data, and maintains stability throughout the sorting process.",
   stable: true,
+  adaptive: true,
   inPlace: true,
   online: false,
   complexity: {
@@ -51,10 +52,8 @@ export const gnomeSortInfo: AlgorithmInfo = {
     "Similar behaviour to insertion sort but implemented with swaps and index movement",
   ],
   phases: [
-    "Start: Begin at index 0 (the algorithm advances to index 1 immediately) and compare with the previous element as needed",
-    "Advance: If the pair is in order, move one step to the right",
-    "Swap & Retreat: If the pair is out of order, swap them and move one step left to re-check",
-    "Repeat: Continue until the end is reached and all elements are in place",
-    "Finalize: Mark elements as sorted",
+    "Compare with the previous value: Start with the first neighboring pair. Treat the current index as the right-hand position of the pair.",
+    "Step forward or swap and step back: If the pair is in order, move one position to the right. If it is out of order, swap the values and move one position to the left to recheck the moved value.",
+    "Continue to the end: At the first index, step right because there is no previous value. Stop when the current index moves past the last element.",
   ],
 };

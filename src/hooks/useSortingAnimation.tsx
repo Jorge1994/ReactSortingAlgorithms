@@ -13,6 +13,7 @@ export interface UseSortingAnimationReturn {
   steps: SortStepDetails[];
   currentStep: number;
   isPlaying: boolean;
+  isCompleted: boolean;
   animationSpeed: number;
   displayArray: number[];
   arraySize: number;
@@ -53,12 +54,11 @@ export function useSortingAnimation(currentAlgorithm: AlgorithmKey): UseSortingA
     if (isPlaying && steps.length > 0 && currentStep < steps.length - 1) {
       const timer = setTimeout(() => {
         setCurrentStep(currentStep + 1);
+        if (currentStep + 1 === steps.length - 1) setIsPlaying(false);
       }, animationSpeed);
       return () => clearTimeout(timer);
-    } else if (isCompleted) {
-      setIsPlaying(false);
     }
-  }, [isPlaying, currentStep, steps.length, animationSpeed, isCompleted]);
+  }, [isPlaying, currentStep, steps.length, animationSpeed]);
 
   const generateNewArray = (type: 'random' | 'nearly-sorted' | 'reverse' = 'random') => {
     let newArray: number[];
@@ -78,20 +78,24 @@ export function useSortingAnimation(currentAlgorithm: AlgorithmKey): UseSortingA
     reset();
   };
 
+  const createRun = () => {
+    const newRun = compactSortingSteps(emit => getAlgorithm(currentAlgorithm).record(array, emit));
+    setRun(newRun);
+    setCurrentStep(0);
+    return newRun;
+  };
+
   const playAnimation = () => {
-    if (steps.length === 0) {
-      setRun(compactSortingSteps(getAlgorithm(currentAlgorithm).execute(array)));
-      setCurrentStep(0);
-    }
-    setIsPlaying(true);
+    const activeRun = run ?? createRun();
+    if (isCompleted) setCurrentStep(0);
+    setIsPlaying(activeRun.steps.length > 1);
   };
   const pauseAnimation = () => setIsPlaying(false);
   
   const nextStep = () => {
-    if (currentStep < steps.length - 1) {
-      setCurrentStep(currentStep + 1);
-      setIsPlaying(false);
-    }
+    if (!run) createRun();
+    else if (!isCompleted) setCurrentStep(currentStep + 1);
+    setIsPlaying(false);
   };
 
   const prevStep = () => {
@@ -131,6 +135,7 @@ export function useSortingAnimation(currentAlgorithm: AlgorithmKey): UseSortingA
     steps,
     currentStep,
     isPlaying,
+    isCompleted,
     animationSpeed,
     displayArray,
     arraySize,
@@ -147,7 +152,7 @@ export function useSortingAnimation(currentAlgorithm: AlgorithmKey): UseSortingA
     changeArraySize,
     
     // Computed values
-    canPlayNext: currentStep < steps.length - 1,
+    canPlayNext: !run || currentStep < steps.length - 1,
     canPlayPrev: currentStep > 0
   };
 }

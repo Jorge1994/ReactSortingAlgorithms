@@ -1,11 +1,10 @@
-import type { SortStep } from '../../types';
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { bogoSortInfo } from '../info/bogoSortInfo';
 
 /**
  * Fisher-Yates shuffle that records swap steps for visualization
  */
-function fisherYatesShuffle(arr: number[], steps: SortStep[], comparisons: number, swaps: number) {
+function fisherYatesShuffle(arr: number[], steps: StepRecorder, comparisons: number, swaps: number) {
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     if (i !== j) {
@@ -24,9 +23,8 @@ function fisherYatesShuffle(arr: number[], steps: SortStep[], comparisons: numbe
   return swaps;
 }
 
-const bogoSortFunction = (arr: number[]): SortStep[] => {
+const bogoSortFunction = (arr: number[], steps: StepRecorder): void => {
   const startTime = performance.now();
-  const steps: SortStep[] = [];
   const array = [...arr];
   let comparisons = 0;
   let swaps = 0;
@@ -72,8 +70,6 @@ const bogoSortFunction = (arr: number[]): SortStep[] => {
       stopReason: sorted ? undefined : `Bogo Sort stopped after ${attempts} shuffles. The array is still unsorted.`,
     },
   });
-
-  return steps;
 };
 
 export const bogoSortAlgorithm = createSortingAlgorithm(

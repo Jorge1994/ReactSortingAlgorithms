@@ -10,20 +10,20 @@ export const countingSortInfo: AlgorithmInfo = {
       worst: 'O(n + k)' 
     },
     space: {
-      best: 'O(k)',
-      average: 'O(k)',
-      worst: 'O(k)'
+      best: 'O(n + k)',
+      average: 'O(n + k)',
+      worst: 'O(n + k)'
     },
     justifications: {
       timeComplexity: {
-        best: "Linear time in all cases because we always need to count all n elements and process k possible values. No comparisons between elements are needed.",
+        best: "Takes O(n + k): count n elements and process k possible values. Counting determines the order without comparing pairs of keys; finding the minimum and maximum is a separate scan.",
         average: "Consistently O(n + k) as the algorithm always performs the same operations: counting n elements, computing cumulative sums for k values, and placing n elements in output.",
         worst: "Still O(n + k) even with large ranges because the algorithm's performance depends only on input size n and range k, not on the arrangement of elements."
       },
       spaceComplexity: {
         best: "Requires O(k) additional space for the count array where k is the range of input values (max - min + 1), plus O(n) for the output array.",
-        average: "Consistent O(k) space usage as the count array size depends only on the input range, not the distribution of values.",
-        worst: "Space complexity remains O(k) even in worst case as the algorithm's space requirements are determined by the range of values, not their arrangement."
+        average: "The stable version uses a count array of length k and an output array of length n for any input order.",
+        worst: "Both the count array and the output array are allocated, giving O(n + k) space."
       }
     }
   },
@@ -55,16 +55,13 @@ export const countingSortInfo: AlgorithmInfo = {
     "Non-comparison based sorting algorithm",
     "Stable sorting method",
     "Linear time complexity when range is reasonable",
-    "Requires additional space proportional to the range of values",
+    "Requires additional space for the output and the full range of values",
     "Works by counting occurrences and calculating positions"
   ],
   phases: [
-    "Phase 1 - Discover Range: Find the smallest (min) and largest (max) values in the array. This tells us how many 'buckets' we need for counting.",
-    "Phase 2 - Create Count Array: Create a counting array with (max - min + 1) positions, all starting at 0. Each position represents a possible value.",
-    "Phase 3 - Count Elements: Go through the original array. For each element, increment the counter in the corresponding 'bucket'. At the end, we know how many times each value appears.",
-    "Phase 4 - Calculate Cumulative Positions: Transform simple counters into cumulative counters by adding each count to all previous counts. This creates a position map where each value tells us how many positions in the sorted array belong to elements with smaller or equal values.",
-    "Phase 5 - Build Sorted Array: Process elements from right to left. For each element, use the cumulative counter to know where to place it in the final result.",
-    "Phase 6 - Maintain Stability: By processing from right to left and decrementing counters, we ensure equal elements keep their original order.",
-    "Phase 7 - Final Result: The output array contains all elements sorted, without ever comparing elements against each other!"
+    "Set up the counters: Find the minimum and maximum integer keys. Allocate one counter per possible key. A key x uses index x − min, so negative keys work too.",
+    "Count the occurrences: Scan the input and increment the counter for each key. Then add each counter to the running total. The new count for a key tells you how many elements have keys less than or equal to it.",
+    "Fill a separate output array: Read the input from right to left. Place each item at index count[key − min] − 1 and decrement that counter so the next item with the same key goes one position earlier.",
+    "Preserve the order of ties: When two items share a key, the one seen later in the input fills the later output position first. Equal keys therefore keep their original order.",
   ]
 };

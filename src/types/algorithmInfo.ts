@@ -9,6 +9,7 @@ export interface AlgorithmInfo {
   description: string;
   complexity: AlgorithmComplexity;
   stable: boolean;
+  adaptive?: boolean;
   inPlace: boolean;
   online: boolean;
   /** Optional concise memory usage note displayed in Algorithm Properties -> Memory Usage */

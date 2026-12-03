@@ -11,66 +11,32 @@ const fadeInUp = {
   transition: { duration: 0.6 }
 };
 
-const staggerContainer = {
-  animate: {
-    transition: {
-      staggerChildren: 0.1
-    }
-  }
-};
-
 export function ComparisonPage() {
   const algorithms = Object.keys(algorithmRegistry) as AlgorithmKey[];
 
   const getComplexityColor = (complexity: string) => {
-    // Normalize and quick checks for special notations (factorial, unbounded)
-    const normalized = (complexity || '').trim();
-    
-    // Handle factorial or unbounded notations
-    if (normalized.includes('!') || /factorial/i.test(normalized) || /unbound/i.test(normalized)) {
-      return 'text-red-400 bg-red-900/20'; // Very Poor
-    }
-
-    // Handle underscript log notation like log_{3/2} n -> treat as logarithmic
-    if (/log_\{.*\}/i.test(normalized) || /log\s*\(/i.test(normalized)) {
-      return 'text-emerald-400 bg-emerald-900/20'; // Excellent (logarithmic)
-    }
-
-    // Handle unicode superscript or decimal exponents like n²·⁷ or numeric exponents 2.7
-    const supExpMatch = normalized.match(/n[^\d]*([\d²³⁴⁵⁶⁷⁸⁹⁰·,.]+)/i);
-    if (supExpMatch) {
-      const expRaw = supExpMatch[1];
-      // Normalize common superscript digits to ascii
-      const supMap: Record<string,string> = { '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','·':'.' };
-      let expNormalized = '';
-      for (const ch of expRaw) {
-        expNormalized += supMap[ch] ?? ch;
-      }
-      // replace comma with dot
-      expNormalized = expNormalized.replace(',', '.');
-      const num = parseFloat(expNormalized);
-      if (!isNaN(num)) {
-        if (num >= 3) return 'text-red-400 bg-red-900/20';
-        if (num > 2) return 'text-red-400 bg-red-900/20';
-        if (num === 2) return 'text-yellow-400 bg-yellow-900/20';
-        if (num > 1) return 'text-blue-400 bg-blue-900/20';
-      }
-    }
-
-    switch (normalized) {
-      case 'O(1)': return 'text-emerald-400 bg-emerald-900/20'; // Excellent
-      case 'O(log n)': return 'text-emerald-400 bg-emerald-900/20'; // Excellent
-      case 'O(log_{3/2} n)': return 'text-emerald-400 bg-emerald-900/20';
-      case 'O(n)': return 'text-green-400 bg-green-900/20'; // Good
-      case 'O(d×n)': return 'text-green-400 bg-green-900/20'; // Good (linear when d is small)
-      case 'O(n + k)': return 'text-green-400 bg-green-900/20'; // Good (linear-ish when k small)
-      case 'O(n+k)': return 'text-green-400 bg-green-900/20'; // accept variant without spaces
-      case 'O(k)': return 'text-teal-400 bg-teal-900/20'; // For space complexity
-      case 'O(n log n)': return 'text-blue-400 bg-blue-900/20'; // Good
-      case 'O(n²)': return 'text-yellow-400 bg-yellow-900/20'; // Poor
-      case 'O(n³)': return 'text-orange-400 bg-orange-900/20'; // Very Poor
-      case 'O(2^n)': return 'text-red-400 bg-red-900/20'; // Very Poor
-      default: return 'text-slate-400 bg-slate-900/20';
+    switch (complexity.replace(/^Θ/, 'O').replace(/\s/g, '')) {
+      case 'O(1)':
+      case 'O(logn)':
+        return 'text-emerald-400 bg-emerald-900/20';
+      case 'O(n)':
+      case 'O(d×n)':
+        return 'text-green-400 bg-green-900/20';
+      case 'O(nlogn)':
+      case 'O(nlog²n)':
+      case 'O(nlog^2n)':
+        return 'text-blue-400 bg-blue-900/20';
+      case 'O(n²)':
+      case 'O(n^2)':
+      case 'O(n²+k)':
+        return 'text-yellow-400 bg-yellow-900/20';
+      case 'O(2^n)':
+      case 'O(n^log₁.₅(3))':
+      case 'O(n·n!)':
+      case 'Unbounded':
+        return 'text-red-400 bg-red-900/20';
+      default:
+        return 'text-slate-400 bg-slate-900/20';
     }
   };
 
@@ -79,18 +45,6 @@ export function ComparisonPage() {
       return 'text-green-400 bg-green-900/20';
     }
     return 'text-red-400 bg-red-900/20';
-  };
-
-  const isAdaptive = (algorithmName: string): boolean => {
-    const adaptiveAlgorithms = ['Bubble Sort', 'Insertion Sort', 'Gnome Sort', 'Cocktail Shaker Sort'];
-    return adaptiveAlgorithms.includes(algorithmName);
-  };
-
-  const algorithmCategories = {
-    'Simple Sorting': ['bubble-sort', 'selection-sort', 'insertion-sort'],
-    'Efficient Sorting': ['quick-sort', 'merge-sort', 'heap-sort'],
-    'Specialized Sorting': ['counting-sort', 'radix-sort', 'bucket-sort'],
-    'Advanced Sorting': ['shell-sort', 'tim-sort', 'introsort']
   };
 
   return (
@@ -149,7 +103,7 @@ export function ComparisonPage() {
                       Time Complexity
                     </th>
                     <th colSpan={3} className="px-4 py-2 text-center font-bold text-slate-200 border-b border-slate-600">
-                      Space Complexity
+                      Auxiliary Space
                     </th>
                     <th rowSpan={2} className="px-3 py-4 text-center font-bold text-slate-200 border-b border-slate-600 align-middle">
                       In-Place
@@ -188,7 +142,7 @@ export function ComparisonPage() {
                 <tbody>
                   {algorithms.map((algorithm, index) => {
                     const info = algorithmInfoRegistry[algorithm];
-                    const complexity = info?.complexity || algorithmRegistry[algorithm].complexity;
+                    const { complexity } = info;
                     
                     return (
                       <motion.tr
@@ -248,8 +202,8 @@ export function ComparisonPage() {
                           </span>
                         </td>
                         <td className="px-2 py-4 text-center">
-                          <span className={`px-2 py-1 rounded-full text-sm font-semibold whitespace-nowrap ${getBooleanColor(isAdaptive(algorithmRegistry[algorithm].name), true)}`}>
-                            {isAdaptive(algorithmRegistry[algorithm].name) ? '✓ Yes' : '✗ No'}
+                          <span className={`px-2 py-1 rounded-full text-sm font-semibold whitespace-nowrap ${getBooleanColor(info.adaptive ?? false, true)}`}>
+                            {info.adaptive ? '✓ Yes' : '✗ No'}
                           </span>
                         </td>
                         <td className="px-2 py-4 text-center">
@@ -263,58 +217,6 @@ export function ComparisonPage() {
                 </tbody>
               </table>
             </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Category Breakdown */}
-      <section className="py-16 px-6 bg-slate-800/50">
-        <div className="max-w-6xl mx-auto">
-          <motion.div
-            className="text-center mb-12"
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-            variants={fadeInUp}
-          >
-            <h2 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-orange-400 to-red-400 bg-clip-text text-transparent">
-              Performance Analysis
-            </h2>
-            <p className="text-lg text-slate-300">
-              Understanding the practical implications of different complexity classes
-            </p>
-          </motion.div>
-
-          <motion.div
-            className="grid md:grid-cols-2 lg:grid-cols-4 gap-6"
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-            variants={staggerContainer}
-          >
-            {Object.entries(algorithmCategories).map(([category, algorithms]) => (
-              <motion.div
-                key={category}
-                variants={fadeInUp}
-                className="bg-slate-800 rounded-xl p-6 border border-slate-700 hover:border-slate-600 transition-colors duration-200"
-              >
-                <h3 className="text-xl font-bold mb-4 text-slate-200">{category}</h3>
-                <div className="space-y-3">
-                  {algorithms.map((algorithm) => (
-                    <div key={algorithm} className="flex items-center justify-between text-sm">
-                      <span className="text-slate-300">
-                        {algorithmRegistry[algorithm as AlgorithmKey].name}
-                      </span>
-                      <span className={`px-2 py-1 rounded text-xs font-mono ${
-                        getComplexityColor(algorithmRegistry[algorithm as AlgorithmKey].complexity.time.average)
-                      }`}>
-                        {algorithmRegistry[algorithm as AlgorithmKey].complexity.time.average}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            ))}
           </motion.div>
         </div>
       </section>
@@ -341,31 +243,31 @@ export function ComparisonPage() {
                     <span className={`px-3 py-1 rounded-full text-sm font-mono ${getComplexityColor('O(1)')}`}>
                       O(1)
                     </span>
-                    <span className="text-slate-400 text-sm">Constant time - Best possible</span>
+                    <span className="text-slate-400 text-sm">Constant bound</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className={`px-3 py-1 rounded-full text-sm font-mono ${getComplexityColor('O(n)')}`}>
                       O(n)
                     </span>
-                    <span className="text-slate-400 text-sm">Linear time - Excellent</span>
+                    <span className="text-slate-400 text-sm">Linear growth</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className={`px-3 py-1 rounded-full text-sm font-mono ${getComplexityColor('O(n log n)')}`}>
                       O(n log n)
                     </span>
-                    <span className="text-slate-400 text-sm">Log-linear time - Good</span>
+                    <span className="text-slate-400 text-sm">Linearithmic growth</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className={`px-3 py-1 rounded-full text-sm font-mono ${getComplexityColor('O(n²)')}`}>
                       O(n²)
                     </span>
-                    <span className="text-slate-400 text-sm">Quadratic time - Fair</span>
+                    <span className="text-slate-400 text-sm">Quadratic growth</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className={`px-3 py-1 rounded-full text-sm font-mono ${getComplexityColor('O(2^n)')}`}>
                       O(2^n)
                     </span>
-                    <span className="text-slate-400 text-sm">Exponential time - Poor</span>
+                    <span className="text-slate-400 text-sm">Exponential growth</span>
                   </div>
                 </div>
               </div>
@@ -377,13 +279,13 @@ export function ComparisonPage() {
                     <span className={`px-2 py-1 rounded-full text-sm font-semibold whitespace-nowrap ${getBooleanColor(true, true)}`}>
                       ✓ In-Place
                     </span>
-                    <span className="text-slate-400 text-sm">Uses O(1) extra memory</span>
+                    <span className="text-slate-400 text-sm">Reorders the input without a separate growing array. Stack space is reported separately.</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className={`px-2 py-1 rounded-full text-sm font-semibold whitespace-nowrap ${getBooleanColor(true, true)}`}>
                       ✓ Stable
                     </span>
-                    <span className="text-slate-400 text-sm">Preserves relative order of equal elements</span>
+                    <span className="text-slate-400 text-sm">Preserves relative order of records with equal keys</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className={`px-2 py-1 rounded-full text-sm font-semibold whitespace-nowrap ${getBooleanColor(true, true)}`}>
@@ -395,7 +297,7 @@ export function ComparisonPage() {
                     <span className={`px-2 py-1 rounded-full text-sm font-semibold whitespace-nowrap ${getBooleanColor(true, true)}`}>
                       ✓ Online
                     </span>
-                    <span className="text-slate-400 text-sm">Can sort data as it arrives</span>
+                    <span className="text-slate-400 text-sm">Can maintain an ordered prefix while receiving new elements</span>
                   </div>
                 </div>
               </div>
@@ -410,11 +312,12 @@ export function ComparisonPage() {
                         <span className="font-semibold text-slate-200">n</span>: Number of elements in the array
                       </li>
                       <li className="text-slate-400 text-sm">
-                        <span className="font-semibold text-slate-200">d</span>: Number of digits in the maximum number (for Radix Sort). When d is small and constant, O(d×n) approaches linear time complexity
+                        <span className="font-semibold text-slate-200">d</span>: Number of digits in the largest key for Radix Sort. With fixed d and base, time is linear in n.
                       </li>
                       <li className="text-slate-400 text-sm">
-                        <span className="font-semibold text-slate-200">k</span>: Range of distinct integer values (max - min + 1). For Counting Sort, k affects both time O(n + k) and space O(k). Example: values 2-5 have k = 4
+                        <span className="font-semibold text-slate-200">k</span>: Counting Sort: full integer range (max − min + 1), including absent values. Bucket Sort: number of buckets.
                       </li>
+                      <li className="text-slate-400 text-sm"><span className="font-semibold text-slate-200">b</span>: Radix Sort base. Decimal digits use b = 10.</li>
                     </ul>
                   </div>
                 </div>
@@ -424,7 +327,7 @@ export function ComparisonPage() {
             <div className="mt-8 p-4 bg-slate-700 rounded-lg">
               <p className="text-sm text-slate-300 leading-relaxed">
                 <strong className="text-slate-200">Note:</strong> The choice of sorting algorithm depends on 
-                your specific requirements: data size, memory constraints, stability needs, and performance characteristics.
+                data size, memory constraints and stability requirements. These bounds describe the reference algorithms. The visualizer adds work and memory to record each step.
               </p>
             </div>
           </motion.div>

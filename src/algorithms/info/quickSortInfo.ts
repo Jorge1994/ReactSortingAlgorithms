@@ -60,10 +60,9 @@ export const quickSortInfo: AlgorithmInfo = {
   'Partition algorithms include Naive (uses extra O(n) space), Lomuto (simple, used here), and Hoare (more efficient in swaps). All run in O(n) time'
   ],
   phases: [
-      'Select Pivot: Highlight the pivot element used for partitioning.',
-      'Compare: Compare elements against pivot and highlight comparisons.',
-      'Swap: Swap elements that belong to the left partition.',
-      'Place Pivot: Move pivot to its final sorted position and mark it sorted.',
-      'Recurse: Apply the same steps to left and right partitions.'
+    "Choose a pivot: Pick a value from the current portion to divide it. The demo uses the last element of that portion.",
+    "Partition around the pivot: Scan the other values and group them using comparisons with the pivot. In the demo, values smaller than the pivot go to the left and values greater than or equal to it go to the right.",
+    "Place the pivot: Move the pivot between the two groups. That position is final.",
+    "Sort both sides: Apply the same procedure to the left and right groups, excluding the pivot. Stop recursing on portions with zero or one element.",
   ]
 };

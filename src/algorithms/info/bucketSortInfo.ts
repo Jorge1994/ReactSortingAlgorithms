@@ -4,13 +4,13 @@ export const bucketSortInfo: AlgorithmInfo = {
   name: 'Bucket Sort',
   description: '**Bucket Sort** is a distribution-based sorting algorithm that works by dividing the input into several buckets, each representing a range of values, then sorting each bucket individually before concatenating them to produce the final sorted array. The algorithm\'s effectiveness depends heavily on how evenly the input data is distributed across the buckets. When elements are uniformly distributed, each bucket contains roughly the same number of elements, leading to optimal performance. The individual buckets are typically sorted using a simple algorithm like **Insertion Sort**, which performs well on small datasets. **Bucket Sort** is particularly effective for sorting floating-point numbers in a known range or when the input has a uniform distribution, making it popular in scenarios where the data characteristics are well understood.',
   complexity: {
-    time: { best: 'O(n + k)', average: 'O(n + k)', worst: 'O(n²)' },
+    time: { best: 'Θ(n + k)', average: 'Θ(n + k + n²/k)', worst: 'Θ(n² + k)' },
     space: { best: 'O(n + k)', average: 'O(n + k)', worst: 'O(n + k)' },
     justifications: {
       timeComplexity: {
-        best: 'When elements are uniformly distributed across buckets, each bucket has O(n/k) elements. Insertion sort on each bucket takes O((n/k)²), and with k buckets: O(k × (n/k)²) = O(n²/k). If k = n, then O(n²/n) = O(n). Total: O(n) for distribution + O(n) for sorting = O(n + k).',
-        average: 'With uniform distribution, expected time is O(n + k) where k is the number of buckets. The distribution phase takes O(n) and sorting k buckets with average n/k elements each takes O(n + k).',
-        worst: 'When all elements fall into the same bucket, bucket sort degenerates to insertion sort on the entire array, giving O(n²) time complexity.'
+        best: 'When every bucket is already internally sorted, distribution, insertion sort scans and concatenation take Θ(n + k) total time.',
+        average: 'For independent keys distributed uniformly across k buckets, the expected sum of squared bucket sizes is Θ(n + n²/k). Including bucket setup gives Θ(n + k + n²/k), which is linear when k is proportional to n.',
+        worst: 'If a single bucket receives a linear number of reverse-ordered keys, insertion sort takes Θ(n²), plus Θ(k) to initialize and scan the buckets.'
       },
       spaceComplexity: {
         best: 'Requires space for k buckets plus the original array, giving O(n + k) space complexity.',
@@ -23,7 +23,7 @@ export const bucketSortInfo: AlgorithmInfo = {
   inPlace: false,
   online: false,
   advantages: [
-    'Linear time complexity O(n + k) when elements are uniformly distributed',
+    'Expected linear time with uniformly distributed keys and k proportional to n',
     'Naturally parallel - buckets can be sorted independently',
     'Stable sorting algorithm - maintains relative order of equal elements',
     'Good cache performance due to spatial locality within buckets',
@@ -31,7 +31,7 @@ export const bucketSortInfo: AlgorithmInfo = {
   ],
   disadvantages: [
     'Requires prior knowledge of input distribution for optimal performance',
-    'Poor performance O(n²) when elements cluster in few buckets',
+    'Can take quadratic time when reverse-ordered values cluster in one bucket',
     'Additional space overhead for maintaining buckets',
     'Not in-place - requires extra memory proportional to input size',
     'Performance depends heavily on bucket distribution strategy'
@@ -40,25 +40,20 @@ export const bucketSortInfo: AlgorithmInfo = {
     'Sorting floating-point numbers with known range',
     'Data with known uniform distribution patterns',
     'Parallel sorting implementations across multiple processors',
-    'External sorting when memory is limited',
+    'Partitioning input into ordered ranges before sorting each range',
     'Preprocessing step for other algorithms requiring sorted buckets'
   ],
   keyCharacteristics: [
     'Distribution-based sorting using multiple buckets',
     'Uses insertion sort for internal bucket sorting',
-    'Bucket count adapts to array size (√n for optimal performance)',
+    'The demo uses a small bucket count chosen for readability',
     'Three distinct phases: distribution, internal sorting, concatenation',
     'Performance highly dependent on input data distribution'
   ],
   phases: [
-    'Initialization: Create empty buckets based on array size using adaptive formula (√n for optimal distribution)',
-    'Range Calculation: Determine min/max values to establish bucket ranges for uniform distribution',
-    'Distribution Phase: Analyze each element and move it to appropriate bucket based on value range',
-    'Bucket Highlighting: Highlight target bucket and element being moved during distribution',
-    'Internal Sorting Phase: Apply insertion sort within each non-empty bucket independently',
-    'Insertion Sort Steps: Show detailed insertion sort operations within individual buckets',
-    'Concatenation Phase: Merge sorted buckets sequentially into final array',
-    'Element Migration: Animate elements moving from buckets back to their final sorted positions',
-    'Completion: All elements sorted and placed in final array with green highlighting'
+    "Choose bucket ranges: Divide the span from the minimum to the maximum into ordered value ranges. Each bucket holds the values in one range.",
+    "Distribute the values: Scan the input and append each value to its matching bucket.",
+    "Sort each bucket: Sort buckets that contain several values. The demo uses Insertion Sort within each bucket.",
+    "Join the buckets: Read the buckets in order from lowest range to highest. Values in an earlier bucket already precede values in any later bucket, so no further merge comparisons are needed.",
   ]
 };

@@ -1,5 +1,5 @@
 import type { SortStep } from '../../types';
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { radixSortInfo } from '../info/radixSortInfo';
 
 interface RadixSortStep extends SortStep {
@@ -15,15 +15,23 @@ interface RadixSortStep extends SortStep {
  * Radix Sort implementation that generates visualization steps
  * Pure algorithm logic separated from theoretical information
  */
-const radixSortFunction = (array: number[]): RadixSortStep[] => {
+const radixSortFunction = (array: number[], steps: StepRecorder<RadixSortStep>): void => {
+  if (array.some(value => !Number.isSafeInteger(value) || value < 0)) {
+    steps.push({
+      type: 'highlight',
+      indices: [],
+      array: [...array],
+      metadata: { comparisons: 0, swaps: 0, stopReason: 'Radix Sort requires non-negative safe integers.' },
+    });
+    return;
+  }
   const startTime = performance.now();
-  const steps: RadixSortStep[] = [];
   const workingArray = [...array];
   let comparisons = 0;
 
   // Find the maximum number to determine number of digits
-  const maxNum = Math.max(...workingArray);
-  const maxDigits = Math.floor(Math.log10(Math.abs(maxNum))) + 1;
+  const maxNum = workingArray.reduce((max, value) => Math.max(max, value), 0);
+  const maxDigits = String(maxNum).length;
 
   // Initial step
   steps.push({
@@ -35,7 +43,7 @@ const radixSortFunction = (array: number[]): RadixSortStep[] => {
     metadata: {
       comparisons: 0,
       swaps: 0,
-      currentPhase: `Starting Radix Sort. Array has ${workingArray.length} elements. Maximum number: ${maxNum} (${maxDigits} digits)`
+      currentPhase: `Starting Radix Sort. Maximum value: ${maxNum} (${maxDigits} ${maxDigits === 1 ? 'digit' : 'digits'}).`
     }
   });
 
@@ -160,15 +168,17 @@ const radixSortFunction = (array: number[]): RadixSortStep[] => {
       }
     });
 
+    const remainingAuxiliary = [...auxiliaryArray];
     for (let i = 0; i < workingArray.length; i++) {
       workingArray[i] = auxiliaryArray[i];
+      remainingAuxiliary[i] = undefined;
       
       steps.push({
         type: 'swap',
         indices: [i],
         array: [...workingArray],
         countArray: Array(10).fill(0), // Keep count array visible but reset
-        auxiliaryArray: Array(workingArray.length).fill(undefined),
+        auxiliaryArray: [...remainingAuxiliary],
         digitPosition: digitPos,
         metadata: {
           comparisons,
@@ -189,7 +199,7 @@ const radixSortFunction = (array: number[]): RadixSortStep[] => {
       metadata: {
         comparisons,
         swaps: 0,
-        currentPhase: `Completed ${digitName} digit pass. Array is now sorted by ${digitName} digit.`
+        currentPhase: `Completed the ${digitName} pass. Values are ordered by their ${digitPos === 0 ? 'units digit' : `last ${digitPos + 1} digits`}.`
       }
     });
   }
@@ -213,8 +223,6 @@ const radixSortFunction = (array: number[]): RadixSortStep[] => {
       }
     });
   }
-
-  return steps;
 };
 
 /**

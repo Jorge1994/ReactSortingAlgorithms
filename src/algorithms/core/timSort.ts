@@ -1,5 +1,4 @@
-import type { SortStep } from '../../types';
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { timSortInfo } from '../info/timSortInfo';
 
 /**
@@ -25,7 +24,7 @@ interface Run {
   isNatural: boolean;
 }
 
-function detectSingleRunAtPosition(array: number[], start: number, steps: SortStep[], comparisons: { value: number }, swaps: { value: number }): Run {
+function detectSingleRunAtPosition(array: number[], start: number, steps: StepRecorder, comparisons: { value: number }, swaps: { value: number }): Run {
   if (start >= array.length) {
     return { start, length: 0, isNatural: false };
   }
@@ -98,7 +97,7 @@ function detectSingleRunAtPosition(array: number[], start: number, steps: SortSt
   return { start, length: runLength, isNatural: isNaturalRun };
 }
 
-function extendRunToMinLength(array: number[], run: Run, minRun: number, steps: SortStep[], comparisons: { value: number }, swaps: { value: number }): Run {
+function extendRunToMinLength(array: number[], run: Run, minRun: number, steps: StepRecorder, comparisons: { value: number }, swaps: { value: number }): Run {
   if (run.length >= minRun) {
     return run; // Already long enough
   }
@@ -173,14 +172,13 @@ function extendRunToMinLength(array: number[], run: Run, minRun: number, steps: 
  * Tim Sort implementation that generates visualization steps
  * Pure algorithm logic separated from theoretical information
  */
-const timSortSteps = (array: number[]): SortStep[] => {
-  const steps: SortStep[] = [];
+const timSortSteps = (array: number[], steps: StepRecorder): void => {
   const workingArray = [...array];
   const comparisons = { value: 0 };
   const swaps = { value: 0 };
 
   const n = workingArray.length;
-  if (n <= 1) return steps;
+  if (n <= 1) return;
 
   // Add initial state
   steps.push({
@@ -435,11 +433,9 @@ const timSortSteps = (array: number[]): SortStep[] => {
       currentPhase: 'Tim Sort Complete - Array sorted using sequential processing' 
     }
   });
-
-  return steps;
 }
 
-function mergeArrays(arr: number[], left: number, mid: number, right: number, steps: SortStep[], comparisons: { value: number }, swaps: { value: number }): void {
+function mergeArrays(arr: number[], left: number, mid: number, right: number, steps: StepRecorder, comparisons: { value: number }, swaps: { value: number }): void {
   const len1 = mid - left + 1;
   const len2 = right - mid;
   const leftArray = new Array(len1);

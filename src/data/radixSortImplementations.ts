@@ -7,8 +7,11 @@ export const radixSortImplementations: AlgorithmImplementations = {
   python: createAlgorithmImplementation(
     "Python",
     `def radix_sort(arr):
-    if not arr or len(arr) <= 1:
+    """Sort non-negative integers using stable decimal digit passes."""
+    if not arr:
         return arr
+    if any(not isinstance(value, int) or value < 0 for value in arr):
+        raise ValueError("Radix Sort requires non-negative integers.")
     
     # Find the maximum number to determine number of digits
     max_num = max(arr)
@@ -60,14 +63,17 @@ print(f"Sorted: {sorted_numbers}")`,
     `function radixSort(arr) {
     /**
      * Radix Sort implementation in JavaScript
-     * @param {number[]} arr - Array of positive integers to sort
+     * @param {number[]} arr - Array of non-negative safe integers to sort
      * @returns {number[]} - Sorted array
      */
-    if (!arr || arr.length <= 1) return arr;
+    if (!arr || arr.length === 0) return arr;
+    if (arr.some(value => !Number.isSafeInteger(value) || value < 0)) {
+        throw new RangeError("Radix Sort requires non-negative safe integers.");
+    }
     
     // Find maximum number to determine digit count
-    const maxNum = Math.max(...arr);
-    const maxDigits = Math.floor(Math.log10(maxNum)) + 1;
+    const maxNum = arr.reduce((max, value) => Math.max(max, value), 0);
+    const maxDigits = String(maxNum).length;
     
     console.log(\`Sorting \${arr.length} elements with max \${maxNum} (\${maxDigits} digits)\`);
     
@@ -79,13 +85,13 @@ print(f"Sorted: {sorted_numbers}")`,
                          digitPos === 2 ? 'hundreds' : \`10^\${digitPos}\`;
         
         console.log(\`\\nProcessing \${digitName} digit (position \${digitPos})\`);
-        countingSortByDigit(arr, divisor, digitPos);
+        countingSortByDigit(arr, divisor);
     }
     
     return arr;
 }
 
-function countingSortByDigit(arr, divisor, digitPos) {
+function countingSortByDigit(arr, divisor) {
     const n = arr.length;
     const output = new Array(n);
     const count = new Array(10).fill(0);
@@ -130,7 +136,7 @@ console.log(\`Sorted: [\${sortedNumbers.join(', ')}]\`);`,
 public class RadixSort {
     
     public static void radixSort(int[] arr) {
-        if (arr == null || arr.length <= 1) {
+        if (arr == null || arr.length == 0) {
             return;
         }
         
@@ -139,22 +145,21 @@ public class RadixSort {
         
         // Perform counting sort for every digit
         // Start from least significant digit (units place)
-        for (int exp = 1; maxNum / exp > 0; exp *= 10) {
+        for (long exp = 1; maxNum / exp > 0; exp *= 10) {
             countingSortByDigit(arr, exp);
         }
     }
     
     private static int findMax(int[] arr) {
-        int max = arr[0];
-        for (int i = 1; i < arr.length; i++) {
-            if (arr[i] > max) {
-                max = arr[i];
-            }
+        int max = 0;
+        for (int value : arr) {
+            if (value < 0) throw new IllegalArgumentException("Radix Sort requires non-negative integers.");
+            max = Math.max(max, value);
         }
         return max;
     }
     
-    private static void countingSortByDigit(int[] arr, int exp) {
+    private static void countingSortByDigit(int[] arr, long exp) {
         int n = arr.length;
         int[] output = new int[n];  // Auxiliary array
         int[] count = new int[10];  // Count array for digits 0-9
@@ -164,7 +169,7 @@ public class RadixSort {
         
         // Count occurrences of each digit
         for (int i = 0; i < n; i++) {
-            int digit = (arr[i] / exp) % 10;
+            int digit = (int) ((arr[i] / exp) % 10);
             count[digit]++;
         }
         
@@ -175,7 +180,7 @@ public class RadixSort {
         
         // Build output array in stable manner (right to left)
         for (int i = n - 1; i >= 0; i--) {
-            int digit = (arr[i] / exp) % 10;
+            int digit = (int) ((arr[i] / exp) % 10);
             output[count[digit] - 1] = arr[i];
             count[digit]--;
         }

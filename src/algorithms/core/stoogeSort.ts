@@ -1,14 +1,12 @@
-import type { SortStep } from '../../types';
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { stoogeSortInfo } from '../info/stoogeSortInfo';
 
 /**
  * Stooge Sort implementation producing visualization steps.
  * Pure algorithm logic; does not depend on React/UI.
  */
-const stoogeSortFunction = (arr: number[]): SortStep[] => {
+const stoogeSortFunction = (arr: number[], steps: StepRecorder): void => {
   const startTime = performance.now();
-  const steps: SortStep[] = [];
   const array = [...arr];
   let comparisons = 0;
   let swaps = 0;
@@ -61,10 +59,10 @@ const stoogeSortFunction = (arr: number[]): SortStep[] => {
   if (array.length <= 1) {
     steps.push({ type: 'set-sorted', indices: array.map((_, i) => i), array: [...array], metadata: { comparisons, swaps } });
     const endTime = performance.now();
-    if (steps.length > 0 && steps[steps.length - 1].metadata) {
-      steps[steps.length - 1].metadata!.executionTime = endTime - startTime;
+    if (steps.last?.metadata) {
+      steps.last.metadata.executionTime = endTime - startTime;
     }
-    return steps;
+    return;
   }
 
   stooge(0, array.length - 1);
@@ -74,11 +72,9 @@ const stoogeSortFunction = (arr: number[]): SortStep[] => {
 
   const endTime = performance.now();
   const executionTime = endTime - startTime;
-  if (steps.length > 0 && steps[steps.length - 1].metadata) {
-    steps[steps.length - 1].metadata!.executionTime = executionTime;
+  if (steps.last?.metadata) {
+    steps.last.metadata.executionTime = executionTime;
   }
-
-  return steps;
 };
 
 export const stoogeSortAlgorithm = createSortingAlgorithm(

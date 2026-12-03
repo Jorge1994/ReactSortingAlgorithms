@@ -26,9 +26,9 @@ interface TechnicalTerm {
 const technicalTerms: TechnicalTerm[] = [
   {
     term: "Stable Sorting Algorithm",
-    definition: "A sorting algorithm is stable if it preserves the relative order of equal elements. When two elements have the same key value, a stable sort ensures that the element that appeared first in the original array will also appear first in the sorted array.",
+    definition: "A sorting algorithm is stable if it preserves the relative order of records with equal keys. When two elements have the same key value, a stable sort ensures that the element that appeared first in the original array will also appear first in the sorted array.",
     examples: [
-      "If you sort students by grade, stable sorting ensures students with the same grade maintain their original alphabetical order",
+      "If the class list starts in alphabetical order, a stable sort by grade keeps students with the same grade in alphabetical order",
       "Bubble Sort is stable because it only swaps adjacent elements when the left > right",
       "Selection Sort is not stable because it can move an element over other equal elements during swapping"
     ],
@@ -36,29 +36,29 @@ const technicalTerms: TechnicalTerm[] = [
   },
   {
     term: "In-Place Sorting Algorithm",
-    definition: "An in-place sorting algorithm sorts the elements within the original array without requiring additional memory proportional to the input size. It uses only a constant amount O(1) of extra memory space for variables like loop counters and temporary storage for swaps.",
+    definition: "On this site, an in-place array sort rearranges elements within the input without a separate work or output array that grows with the input. The auxiliary-space column counts any recursion stack separately. Some texts reserve in-place for O(1) total auxiliary space.",
     examples: [
       "Bubble Sort is in-place because it only needs a few variables for swapping and loop control",
       "Selection Sort is in-place as it only requires variables to track the minimum element index",
-      "Merge Sort is NOT in-place because it requires O(n) additional space for merging arrays"
+      "The array-based Merge Sort shown here uses an O(n) merge buffer"
     ],
     icon: "💾"
   },
   {
     term: "Big O Notation",
-    definition: "Big O notation is a mathematical notation used to describe the upper bound of an algorithm's growth rate. It expresses how the runtime or space requirements of an algorithm scale with the input size (n), focusing on the worst-case scenario and ignoring constant factors and lower-order terms.",
+    definition: "Big O notation is a mathematical notation used to describe the upper bound of an algorithm's growth rate. It can bound best-case, worst-case or expected cost. Big Theta (Θ) gives a tight growth rate, up to constant factors.",
     examples: [
-      "O(1) means constant time - performance doesn't change with input size",
-      "O(n) means linear growth - doubling input size doubles the time",
-      "O(n²) means quadratic growth - doubling input size quadruples the time",
-      "O(log n) means logarithmic growth - very efficient, even for large inputs",
-      "Big O helps compare algorithms independently of hardware or implementation details"
+      "O(1) means that the cost is bounded by a constant independent of input size",
+      "With Θ(n) linear growth, doubling the input roughly doubles the dominant cost",
+      "With Θ(n²) quadratic growth, doubling the input roughly quadruples the dominant cost",
+      "With Θ(log n) logarithmic growth, doubling the input adds roughly a constant amount of work",
+      "Asymptotic bounds compare growth rates. Hardware and implementation details still affect measured runtime."
     ],
     icon: "📈"
   },
   {
     term: "Time Complexity",
-    definition: "Time complexity describes how the runtime of an algorithm grows relative to the size of the input (n). It's expressed using Big O notation to show the worst-case, average-case, and best-case scenarios.",
+    definition: "Time complexity describes how the runtime of an algorithm grows relative to the size of the input (n). The analysis identifies the input size, the operations being counted and the case being analysed.",
     examples: [
       "O(1) - Constant time: accessing an array element",
       "O(n) - Linear time: searching through an unsorted array",
@@ -68,18 +68,18 @@ const technicalTerms: TechnicalTerm[] = [
     icon: "⏱️"
   },
   {
-    term: "Space Complexity",
-    definition: "Space complexity measures the amount of additional memory an algorithm needs relative to the input size. It includes memory for variables, data structures, and function call stacks, but excludes the input data itself.",
+    term: "Auxiliary Space",
+    definition: "This site reports memory used beyond the input array, including working buffers, separate output arrays and the recursion stack. The animation history is outside these algorithm bounds.",
     examples: [
       "O(1) - Constant space: using only a few variables regardless of input size",
       "O(n) - Linear space: creating an array or list proportional to input size",
-      "O(log n) - Logarithmic space: recursive algorithms with balanced call stacks"
+      "O(log n) - Logarithmic space: recursion with Θ(log n) active calls and constant space per call"
     ],
     icon: "🗃️"
   },
   {
     term: "Adaptive Algorithm",
-    definition: "An adaptive sorting algorithm performs better (faster) when the input is already partially sorted. It can detect and take advantage of existing order in the data to reduce the number of operations needed.",
+    definition: "An adaptive sorting algorithm performs better (faster) when the input is already partially sorted. The benefit depends on the kind of existing order the algorithm can use.",
     examples: [
       "Bubble Sort with early termination is adaptive - it stops when no swaps are needed",
       "Insertion Sort is highly adaptive - nearly sorted arrays require fewer shifts",
@@ -99,7 +99,7 @@ const technicalTerms: TechnicalTerm[] = [
   },
   {
     term: "Online Algorithm",
-    definition: "An online algorithm can process input data as it arrives, without needing to see the entire dataset beforehand. For sorting, this means the algorithm can start sorting elements before all data has been received.",
+    definition: "An online algorithm can process input data as it arrives, without needing to see the entire dataset beforehand. For these sorting examples, it can maintain an ordered prefix and incorporate each new element as it arrives.",
     examples: [
       "Insertion Sort is online - you can insert new elements into an already sorted portion",
       "Selection Sort is not online - it needs to scan the entire unsorted portion to find the minimum",
@@ -109,11 +109,11 @@ const technicalTerms: TechnicalTerm[] = [
   },
   {
     term: "Best/Average/Worst Case Analysis",
-    definition: "Performance analysis considers three scenarios: best case (optimal input), average case (typical input), and worst case (most challenging input). Each scenario can have different time and space complexity.",
+    definition: "For inputs of a fixed size, the best case is the minimum cost and the worst case is the maximum. The average case is the expected cost under a stated input distribution and, for randomized algorithms, the relevant random choices.",
     examples: [
       "Bubble Sort: Best O(n) when already sorted, Worst O(n²) when reverse sorted",
       "Insertion Sort: Best O(n) for sorted arrays, Worst O(n²) for reverse sorted",
-      "Selection Sort: Always O(n²) regardless of input - no best/worst case difference"
+      "Selection Sort makes n(n−1)/2 comparisons for any input order. Its number of swaps can still vary."
     ],
     icon: "📊"
   },
@@ -122,8 +122,8 @@ const technicalTerms: TechnicalTerm[] = [
     definition: "Iterative algorithms use loops to repeat operations, while recursive algorithms call themselves with smaller subproblems. Both approaches can solve the same problems but have different memory and performance characteristics.",
     examples: [
       "Iterative: Using for/while loops like in Bubble Sort and Selection Sort",
-      "Recursive: Algorithm calls itself with smaller arrays (common in Merge Sort)",
-      "Iterative typically uses less memory (no function call stack)"
+      "Recursive: The algorithm calls itself on smaller subproblems, such as index ranges in Merge Sort",
+      "Iteration avoids recursive call frames. Its auxiliary space depends on the data structures it uses."
     ],
     icon: "🔄"
   }

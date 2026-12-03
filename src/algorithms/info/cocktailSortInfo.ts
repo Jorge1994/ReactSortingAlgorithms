@@ -20,6 +20,7 @@ export const cocktailSortInfo: AlgorithmInfo = {
     }
   },
   stable: true,
+  adaptive: true,
   inPlace: true,
   online: false,
   advantages: [
@@ -42,12 +43,8 @@ export const cocktailSortInfo: AlgorithmInfo = {
     'In-place and stable'
   ],
   phases: [
-    'Initial Setup: Start with the unsorted array and initialize left and right boundaries',
-    'Forward Pass: Move from left to right, comparing adjacent elements and swapping when needed to push larger elements to the right boundary',
-    'Right Boundary Update: After forward pass, the largest element is at the right boundary and can be marked as sorted',
-    'Backward Pass: Move from right to left, comparing adjacent elements and swapping to push smaller elements to the left boundary',
-    'Left Boundary Update: After backward pass, the smallest element is at the left boundary and can be marked as sorted',
-    'Boundary Narrowing: Shrink the left and right boundaries inward and repeat passes until boundaries meet or no swaps occur',
-    'Early Termination: If a pass completes without swaps, the array is sorted and algorithm can finish early'
+    "Sweep right: Compare neighbors from left to right, swapping out-of-order pairs. The largest remaining value reaches the right boundary. Exclude that position from later passes.",
+    "Sweep left: Scan the remaining portion from right to left, again swapping out-of-order neighbors. The smallest remaining value reaches the left boundary. Exclude that position from later passes.",
+    "Repeat or stop: Alternate directions until at most one position remains. A complete pass in either direction with no swaps also means the remaining portion is sorted.",
   ]
 };

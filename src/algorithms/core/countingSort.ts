@@ -1,20 +1,41 @@
-import type { SortStep } from '../../types';
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { countingSortInfo } from '../info/countingSortInfo';
 
-function countingSortSteps(array: number[]): SortStep[] {
-  const steps: SortStep[] = [];
+const maxCountRange = 256;
+
+function countingSortSteps(array: number[], steps: StepRecorder): void {
+  let min = Infinity;
+  let max = -Infinity;
+  let validInput = true;
+  for (const value of array) {
+    if (!Number.isSafeInteger(value)) {
+      validInput = false;
+      break;
+    }
+    min = Math.min(min, value);
+    max = Math.max(max, value);
+  }
+  const range = max - min + 1;
+  if (!validInput || range > maxCountRange) {
+    steps.push({
+      type: 'highlight',
+      indices: [],
+      array: [...array],
+      metadata: {
+        comparisons: 0,
+        swaps: 0,
+        stopReason: validInput
+          ? `The Counting Sort visualization supports an input range of at most ${maxCountRange} consecutive integers.`
+          : 'Counting Sort requires safe integers.'
+      }
+    });
+    return;
+  }
+
   const originalArray = [...array]; // Keep original unchanged
   const comparisons = 0;
   const swaps = 0;
   
-  if (array.length === 0) return steps;
-
-  // Find the maximum element to determine the range
-  const max = Math.max(...array);
-  const min = Math.min(...array);
-  const range = max - min + 1;
-
   // Initialize count array
   const countArray = new Array(range).fill(0);
   const outputArray = new Array(array.length);
@@ -120,6 +141,7 @@ function countingSortSteps(array: number[]): SortStep[] {
         comparisons,
         swaps,
         currentPhase: `Placing element ${value} from position ${i} to output position ${outputIndex}`,
+        toPosition: outputIndex,
         countArray: [...countArray],
         outputArray: [...outputArray],
         currentValue: value,
@@ -141,8 +163,6 @@ function countingSortSteps(array: number[]): SortStep[] {
       outputArray: [...outputArray]
     }
   });
-
-  return steps;
 }
 
 export const countingSort = createSortingAlgorithm(

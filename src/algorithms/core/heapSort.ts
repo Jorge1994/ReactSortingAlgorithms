@@ -1,9 +1,8 @@
 import type { SortStep } from '../../types';
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { heapSortInfo } from '../info/heapSortInfo';
 
-function heapSortSteps(array: number[]): SortStep[] {
-  const steps: SortStep[] = [];
+function heapSortSteps(array: number[], steps: StepRecorder): void {
   const workingArray = [...array];
   let comparisons = 0;
   let swaps = 0;
@@ -94,8 +93,6 @@ function heapSortSteps(array: number[]): SortStep[] {
 
   // Final step showing the completely sorted array
   addStep('set-sorted', Array.from({ length: n }, (_, i) => i), 'Sorting complete - All elements are in their final positions');
-
-  return steps;
 }
 
 export const heapSort = createSortingAlgorithm(

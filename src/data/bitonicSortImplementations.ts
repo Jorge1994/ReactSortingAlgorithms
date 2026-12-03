@@ -9,9 +9,11 @@ export const bitonicSortImplementations: AlgorithmImplementations = {
     `def bitonic_sort(arr):
     """
     Bitonic sort implementation in Python (in-place).
-    Note: input length must be a power of two (this visualizer supports 16, 32, 64).
+    Accepts an empty array or an array whose length is a power of two.
     """
     n = len(arr)
+    if n > 1 and n & (n - 1):
+        raise ValueError("Bitonic Sort requires a power-of-two length.")
     k = 2
     while k <= n:
         j = k // 2
@@ -26,7 +28,7 @@ export const bitonicSortImplementations: AlgorithmImplementations = {
     return arr
 
 # Example usage
-numbers = [64, 34, 25, 12, 22, 11, 90]
+numbers = [64, 34, 25, 12, 22, 11, 90, 0]
 sorted_numbers = bitonic_sort(numbers.copy())
 print(f"Original: {numbers}")
 print(f"Sorted: {sorted_numbers}")
@@ -37,9 +39,12 @@ print(f"Sorted: {sorted_numbers}")
   java: createAlgorithmImplementation(
     "Java",
     `public class BitonicSort {
-    // Bitonic sort implementation in Java (in-place). Requires array length power of 2.
+    // In-place Bitonic Sort. Accepts an empty array or a power-of-two length.
     public static void bitonicSort(int[] arr) {
         int n = arr.length;
+        if (n > 1 && (n & (n - 1)) != 0) {
+            throw new IllegalArgumentException("Bitonic Sort requires a power-of-two length.");
+        }
         for (int k = 2; k <= n; k <<= 1) {
             for (int j = k >> 1; j > 0; j >>= 1) {
                 for (int i = 0; i < n; i++) {
@@ -53,6 +58,7 @@ print(f"Sorted: {sorted_numbers}")
                     }
                 }
             }
+            if (k == n) break; // Avoid overflowing k on the last iteration.
         }
     }
 
@@ -84,8 +90,11 @@ print(f"Sorted: {sorted_numbers}")
     "JavaScript",
     `function bitonicSort(arr) {
     // Bitonic sort implementation (in-place)
-    // Note: input length must be a power of two
+    // Accepts an empty array or a power-of-two length.
     const n = arr.length;
+    if (n > 1 && (n & (n - 1)) !== 0) {
+        throw new RangeError("Bitonic Sort requires a power-of-two length.");
+    }
     let k = 2;
     
     while (k <= n) {

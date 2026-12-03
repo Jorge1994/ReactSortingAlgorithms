@@ -1,13 +1,21 @@
 import type { SortStep } from '../../types';
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { introsortInfo } from '../info/introsortInfo';
 
 /**
  * Introsort implementation that generates visualization steps
  * Pure algorithm logic separated from theoretical information
  */
-const introsortFunction = (array: number[]): SortStep[] => {
-  const steps: SortStep[] = [];
+const introsortFunction = (array: number[], recorder: StepRecorder): void => {
+  const sortedIndices = new Set<number>();
+  const steps = {
+    push(step: SortStep) {
+      if (step.type === 'set-sorted') {
+        for (const index of step.indices) sortedIndices.add(index);
+      }
+      recorder.push(step);
+    }
+  };
   const workingArray = [...array];
   let comparisons = 0;
   let swaps = 0;
@@ -415,7 +423,7 @@ const introsortFunction = (array: number[]): SortStep[] => {
         currentPhase: 'Array has 0 or 1 elements - already sorted' 
       }
     });
-    return steps;
+    return;
   }
 
   const depthLimit = 2 * Math.floor(Math.log2(workingArray.length));
@@ -435,11 +443,7 @@ const introsortFunction = (array: number[]): SortStep[] => {
 
   // Mark all remaining elements as sorted
   for (let i = 0; i < workingArray.length; i++) {
-    const wasAlreadySorted = steps.some(step => 
-      step.type === 'set-sorted' && step.indices.includes(i)
-    );
-    
-    if (!wasAlreadySorted) {
+    if (!sortedIndices.has(i)) {
       steps.push({
         type: 'set-sorted',
         indices: [i],
@@ -463,8 +467,6 @@ const introsortFunction = (array: number[]): SortStep[] => {
       currentPhase: `Introsort Complete! Used hybrid approach: Quicksort → Heapsort → Insertion Sort` 
     }
   });
-
-  return steps;
 };
 
 /**

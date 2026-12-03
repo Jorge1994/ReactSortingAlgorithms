@@ -1,15 +1,13 @@
-import type { SortStep } from '../../types';
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { oddEvenSortInfo } from '../info/oddEvenSortInfo';
 
 /**
  * Odd-Even Sort (Brick Sort) implementation that generates visualization steps
  * Alternates between comparing odd-even and even-odd indexed pairs until no swaps occur
  */
-const oddEvenSortFunction = (input: number[]): SortStep[] => {
+const oddEvenSortFunction = (input: number[], steps: StepRecorder): void => {
   const startTime = performance.now();
   const arr = [...input];
-  const steps: SortStep[] = [];
   let comparisons = 0;
   let swaps = 0;
   let cycle = 0;
@@ -98,11 +96,9 @@ const oddEvenSortFunction = (input: number[]): SortStep[] => {
 
   const endTime = performance.now();
   const executionTime = endTime - startTime;
-  if (steps.length > 0 && steps[steps.length - 1].metadata) {
-    steps[steps.length - 1].metadata!.executionTime = executionTime;
+  if (steps.last?.metadata) {
+    steps.last.metadata.executionTime = executionTime;
   }
-
-  return steps;
 };
 
 export const oddEvenSortAlgorithm = createSortingAlgorithm(

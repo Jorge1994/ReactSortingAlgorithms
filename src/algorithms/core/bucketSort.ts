@@ -1,5 +1,4 @@
-import type { SortStep } from '../../types';
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { bucketSortInfo } from '../info/bucketSortInfo';
 
 /**
@@ -18,14 +17,13 @@ function calculateOptimalBuckets(arraySize: number): number {
   }
 }
 
-function bucketSortSteps(array: number[]): SortStep[] {
-  const steps: SortStep[] = [];
+function bucketSortSteps(array: number[], steps: StepRecorder): void {
   const workingArray = [...array];
   let comparisons = 0;
   let swaps = 0;
 
   if (array.length <= 1) {
-    return steps;
+    return;
   }
 
   // Calculate number of buckets
@@ -148,7 +146,7 @@ function bucketSortSteps(array: number[]): SortStep[] {
       // Show element being selected for insertion
       steps.push({
         type: 'bucket-operation',
-        indices: [],
+        indices: [i],
         array: [...workingArray],
         metadata: {
           comparisons,
@@ -168,7 +166,7 @@ function bucketSortSteps(array: number[]): SortStep[] {
         
         steps.push({
           type: 'bucket-operation',
-          indices: [],
+          indices: [j, j + 1],
           array: [...workingArray],
           metadata: {
             comparisons,
@@ -186,7 +184,7 @@ function bucketSortSteps(array: number[]): SortStep[] {
       
       steps.push({
         type: 'bucket-operation',
-        indices: [],
+        indices: [j + 1],
         array: [...workingArray],
         metadata: {
           comparisons,
@@ -286,8 +284,6 @@ function bucketSortSteps(array: number[]): SortStep[] {
       operationType: 'concatenate'
     }
   });
-
-  return steps;
 }
 
 export const bucketSort = createSortingAlgorithm(

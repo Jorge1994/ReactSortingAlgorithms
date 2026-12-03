@@ -1,15 +1,11 @@
-import { useState, useEffect } from 'react';
 import type { SortStepDetails } from '../types';
+import { CountStrip, DistributionStage, SortingLane } from './DistributionStage';
 import { VisualizerTemplate } from './VisualizerTemplate';
-import CountCard from './CountCard';
-import type { CountCardState } from './CountCard';
 
 interface RadixStepDetails extends SortStepDetails {
   countArray?: number[];
-  auxiliaryArray?: number[];
-  currentDigit?: number;
+  auxiliaryArray?: (number | undefined)[];
   digitPosition?: number;
-  currentValue?: number;
   countIndex?: number;
 }
 
@@ -17,245 +13,52 @@ interface RadixSortVisualizerProps {
   displayArray: number[];
   steps: RadixStepDetails[];
   currentStep: number;
+  animationSpeed: number;
 }
 
-export function RadixSortVisualizer({ 
-  displayArray,
-  steps,
-  currentStep,
+export function RadixSortVisualizer({
+  displayArray, steps, currentStep, animationSpeed,
 }: RadixSortVisualizerProps) {
-  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024);
-  
-  // Current state for visualization
-  const step = currentStep > 0 ? steps[currentStep] : undefined;
-  const currentCountArray = step?.countArray ?? [];
-  const currentAuxiliaryArray = step?.auxiliaryArray ?? [];
-  const currentPhase = step?.metadata?.currentPhase ?? '';
-  const highlightedIndices = step?.indices ?? [];
-  const { currentValue, currentDigit, digitPosition, countIndex } = step ?? {};
-
-  // Handle window resize
-  useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  const getElementColor = (index: number, arrayType: 'main' | 'auxiliary') => {
-    if (arrayType === 'main' && highlightedIndices.includes(index)) {
-      return '#3B82F6'; // Blue for currently processing
-    }
-    if (arrayType === 'auxiliary') {
-      return '#10B981'; // Green for auxiliary elements
-    }
-    return '#6B7280'; // Gray for unprocessed
-  };
-
-  const getDigitName = (digitPos: number | undefined) => {
-    if (digitPos === undefined) return '';
-    if (digitPos === 0) return 'Units';
-    if (digitPos === 1) return 'Tens';
-    if (digitPos === 2) return 'Hundreds';
-    return `10^${digitPos}`;
-  };
-
-  const renderCountTable = (countArray: number[]) => {
-    if (countArray.length === 0) return null;
-
-    return (
-      <div className="mb-4">
-  <h4 className="text-lg font-semibold mb-2 text-slate-100">
-          Count Array {digitPosition !== undefined && `(${getDigitName(digitPosition)} Digit)`}
-        </h4>
-
-        <div className="bg-white/5 border border-white/10 rounded-lg p-3 shadow-sm w-full">
-          <div className="flex items-center gap-3 text-sm text-slate-300 mb-2">
-            <span className="uppercase tracking-wide">Buckets →</span>
-            <span className="ml-2 text-xs text-slate-300">{digitPosition !== undefined ? `(${getDigitName(digitPosition)} Digit)` : '(active bucket highlighted)'}</span>
-          </div>
-
-          <div className="flex flex-wrap justify-center gap-3">
-            {/* Legend card at start: explains the two rows (Value / Count) */}
-            <CountCard key="legend-value-count" topLabel="Value" bottomValue="Count" compact minWidth="52px" />
-            {countArray.map((count, index) => {
-              const isCountActive = countIndex === index;
-              const isDigitActive = currentDigit === index;
-              const activeState = isCountActive ? 'primary' : isDigitActive ? 'secondary' : undefined;
-
-              return (
-                <CountCard
-                  key={`count-${index}`}
-                  topLabel={index}
-                  bottomValue={count}
-                  activeState={activeState as CountCardState}
-                  minWidth="52px"
-                />
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  const renderArray = (array: number[], title: string, arrayType: 'main' | 'auxiliary') => {
-    // Use the original displayArray to calculate the maximum value for consistent height
-    const maxValue = Math.max(...displayArray);
-    const effectiveMaxValue = maxValue > 0 ? maxValue : 1;
-    
-    // Fixed height for consistent visualization
-    const containerHeight = '250px'; // Increased height to accommodate digit indicators
-    const maxBarHeight = 120;
-    
-    return (
-      <div className="mb-4">
-  <h4 className="text-lg font-semibold mb-2 text-slate-100">{title}</h4>
-        <div className="relative">
-          {/* Array container */}
-          <div 
-            className="array-container relative w-full flex items-end justify-center px-4 sm:px-6 md:px-8 py-2"
-            style={{ 
-              height: containerHeight,
-              paddingBottom: '25px',
-              paddingTop: '50px', // Increased padding to accommodate digit indicators
-              gap: array.length > 15 ? '1px' : '2px'
-            }}
-          >
-            {array.map((value, index) => {
-              const displayValue = arrayType === 'auxiliary' && (value === undefined || value === 0) ? 0 : (value || 0);
-              const isEmpty = arrayType === 'auxiliary' && (value === undefined || value === 0);
-              
-              // Calculate reasonable width based on array size and screen
-              const isMobile = windowWidth < 640;
-              const isTablet = windowWidth >= 640 && windowWidth < 1024;
-              
-              const baseWidth = Math.max(
-                1,
-                Math.min(
-                  isMobile ? 15 : isTablet ? 25 : 40,
-                  Math.floor((windowWidth - 100) / array.length)
-                )
-              );
-              
-              // Show digit highlight for current value
-              const showDigitHighlight = currentValue === value && 
-                                       arrayType === 'main' && 
-                                       highlightedIndices.includes(index) && 
-                                       digitPosition !== undefined;
-              
-              return (
-                <div
-                  key={`${arrayType}-${index}-${value}`}
-                  className="group relative flex flex-col items-center"
-                  style={{ 
-                    flex: '1 1 0',
-                    maxWidth: `${baseWidth}px`,
-                    minWidth: '1px'
-                  }}
-                >
-                  {/* Bar */}
-                  <div
-                    className={`relative rounded-t-xl transition-all duration-500 ease-out`}
-                    style={{
-                      width: '100%',
-                      height: isEmpty ? '20px' : `${Math.max(12, (Math.abs(displayValue) / effectiveMaxValue) * maxBarHeight)}px`,
-                      backgroundColor: getElementColor(index, arrayType),
-                      minHeight: '12px',
-                      opacity: isEmpty ? 0.3 : 1,
-                      boxShadow: showDigitHighlight
-                        ? '0 0 20px rgba(59, 130, 246, 0.5)' 
-                        : '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
-                    }}
-                  >
-                    {/* Shine effect */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-white/30 via-white/10 to-transparent rounded-t-xl"></div>
-                    
-                    {/* Animated pulse effect for active elements */}
-                    {showDigitHighlight && (
-                      <div className="absolute inset-0 bg-white/20 rounded-t-xl animate-pulse"></div>
-                    )}
-
-                    {/* Digit highlight indicator */}
-                    {showDigitHighlight && digitPosition !== undefined && (
-                      <div className="absolute -top-10 left-1/2 transform -translate-x-1/2 bg-blue-600 text-white text-xs px-2 py-1 rounded shadow-lg z-20">
-                        {Math.floor(displayValue / Math.pow(10, digitPosition)) % 10}
-                      </div>
-                    )}
-                  </div>
-                  
-                  {/* Value at bottom - always show for radix sort since max is reasonable */}
-                  {array.length <= 50 && baseWidth > 6 && (
-                    <div className="mt-2 sm:mt-3 px-1 py-1 bg-white rounded-lg border border-slate-200 shadow-sm">
-                      <span className="text-xs font-semibold text-slate-700">
-                        {isEmpty ? '-' : displayValue}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  // Use VisualizerTemplate's built-in StatisticsPanel (configured below)
+  const step = steps[currentStep];
+  const [first, second] = step?.indices ?? [];
+  const isCopyBack = step?.type === 'swap' && first !== undefined && second === undefined;
+  const isPlacement = step?.type === 'swap' && second !== undefined;
+  const sourceIndex = step?.type === 'compare' || isPlacement ? first : undefined;
+  const placeName = step?.digitPosition === undefined ? undefined
+    : ['Units', 'Tens', 'Hundreds'][step.digitPosition] ?? '10^' + step.digitPosition;
+  const auxiliary = step?.auxiliaryArray?.length
+    ? step.auxiliaryArray
+    : Array<undefined>(displayArray.length).fill(undefined);
+  const transfer = isCopyBack ? { from: 'aux-' + first, to: 'main-' + first }
+    : isPlacement ? { from: 'main-' + first, to: 'aux-' + second }
+    : undefined;
+  const isComplete = step?.type === 'set-sorted' && currentStep === steps.length - 1;
+  const phase = isComplete ? 'Sorted'
+    : isCopyBack ? 'Copy back'
+    : isPlacement ? 'Place by digit'
+    : step?.type === 'compare' ? 'Count digits'
+    : placeName ? placeName + ' pass'
+    : step ? 'Prepare' : 'Ready';
 
   return (
-    <VisualizerTemplate
-      currentStepData={steps[currentStep]}
-      currentStep={currentStep}
-      totalSteps={steps.length}
-      showColorLegend={false}
-  showComparisonsAndSwaps={false}
-    >
-      <div className="space-y-6">
-        {/* Current phase indicator */}
-        {currentPhase && (
-          <div className="mb-6 p-4 bg-blue-50 rounded-lg">
-            <h3 className="text-lg font-semibold text-blue-800 mb-2">Current Phase:</h3>
-            <p className="text-blue-700">{currentPhase}</p>
-            <div className="mt-2 flex flex-wrap gap-2 text-sm">
-              {currentValue !== undefined && (
-                <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded">
-                  Processing: <span className="font-bold">{currentValue}</span>
-                </span>
-              )}
-              {currentDigit !== undefined && (
-                <span className="px-2 py-1 bg-green-100 text-green-800 rounded">
-                  Digit: <span className="font-bold">{currentDigit}</span>
-                </span>
-              )}
-              {digitPosition !== undefined && (
-                <span className="px-2 py-1 bg-purple-100 text-purple-800 rounded">
-                  Position: <span className="font-bold">{getDigitName(digitPosition)}</span>
-                </span>
-              )}
-            </div>
-          </div>
+    <VisualizerTemplate currentStepData={step} currentStep={currentStep} totalSteps={steps.length}
+      showColorLegend={false} showComparisonsAndSwaps={false}>
+      <DistributionStage
+        label="Radix Sort"
+        phase={phase}
+        description={step?.metadata?.currentPhase ?? 'Press Play to start sorting by digit, beginning with the units.'}
+        steps={steps} currentStep={currentStep} animationSpeed={animationSpeed} transfer={transfer}
+      >
+        <SortingLane name="main" label="Main array" values={displayArray}
+          sourceIndex={sourceIndex} targetIndex={isCopyBack ? first : undefined}
+          digitPosition={step?.digitPosition} tone={isComplete ? 'sorted' : undefined} />
+        <SortingLane name="aux" label="Auxiliary array" values={auxiliary}
+          sourceIndex={isCopyBack ? first : undefined} targetIndex={isPlacement ? second : undefined} />
+        {!!step?.countArray?.length && (
+          <CountStrip counts={step.countArray} activeIndex={step.countIndex}
+            label={placeName ? 'Digit counts and positions · ' + placeName : 'Digit counts and positions'} />
         )}
-
-        {/* Array visualizations */}
-        <div className="space-y-2">
-          {/* Main Array */}
-          {renderArray(displayArray, 'Main Array', 'main')}
-          
-          {/* Count Array - Always visible when steps exist */}
-          {steps.length > 0 && 
-            renderCountTable(currentCountArray.length > 0 ? currentCountArray : Array(10).fill(0))
-          }
-          
-          {/* Auxiliary Array - Always visible when steps exist */}
-          {steps.length > 0 && 
-            renderArray(
-              currentAuxiliaryArray.length > 0 ? currentAuxiliaryArray : Array(displayArray.length).fill(undefined), 
-              'Auxiliary Array', 
-              'auxiliary'
-            )
-          }
-        </div>
-      </div>
+      </DistributionStage>
     </VisualizerTemplate>
   );
 }

@@ -1,9 +1,7 @@
-import type { SortStep } from '../../types';
-import { createSortingAlgorithm } from './templateAlgorithm';
+import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { bitonicArraySizes } from '../visualizationOptions';
 
-const bitonicSortFunction = (arr: number[]): SortStep[] => {
-  const steps: SortStep[] = [];
+const bitonicSortFunction = (arr: number[], steps: StepRecorder): void => {
   const n = arr.length;
 
   if (!bitonicArraySizes.some(size => size === n)) {
@@ -18,7 +16,7 @@ const bitonicSortFunction = (arr: number[]): SortStep[] => {
         currentPhase: `Bitonic sort requires size ${bitonicArraySizes.join(', ')}. Received ${n}.`
       }
     });
-    return steps;
+    return;
   }
 
   const array = [...arr];
@@ -70,8 +68,6 @@ const bitonicSortFunction = (arr: number[]): SortStep[] => {
       metadata: { comparisons, swaps, currentPhase: `Element ${idx} in final position` }
     });
   }
-
-  return steps;
 };
 
 export const bitonicSort = createSortingAlgorithm(

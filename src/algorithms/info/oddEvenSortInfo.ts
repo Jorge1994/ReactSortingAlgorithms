@@ -28,6 +28,7 @@ export const oddEvenSortInfo: AlgorithmInfo = {
     }
   },
   stable: true,
+  adaptive: true,
   inPlace: true,
   online: false,
   advantages: [
@@ -50,16 +51,8 @@ export const oddEvenSortInfo: AlgorithmInfo = {
     'In-place and stable'
   ],
   phases: [
-      'Initialization: Prepare for alternating even-odd comparison pattern that enables parallel processing',
-      
-      'Even Pass: Compare adjacent pairs (0,1), (2,3), (4,5)... and swap if out of order. All comparisons can run simultaneously',
-      
-      'Odd Pass: Compare adjacent pairs (1,2), (3,4), (5,6)... and swap if out of order. Independent operations allow parallelization',
-      
-      'Swap Tracking: Monitor whether any swaps occurred during the current cycle to detect completion',
-      
-      'Cycle Evaluation: Check if both even and odd passes completed without swaps, indicating the array is sorted',
-      
-      'Continue or Terminate: Repeat even-odd cycles until no swaps occur, achieving early termination on sorted data'
+    "Compare odd-starting pairs: With indices starting at zero, compare (1, 2), (3, 4), and so on. Swap any pair that is out of order.",
+    "Compare even-starting pairs: Compare (0, 1), (2, 3), and so on, again swapping out-of-order pairs. Within either pass the pairs do not overlap and can be processed independently.",
+    "Check both passes: Repeat the two passes until neither makes a swap. One pass without swaps is insufficient because it only checks half of the neighboring pairs.",
   ]
 };
