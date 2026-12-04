@@ -77,12 +77,10 @@ Publish the contents of `dist/`. For a site hosted under a path such as `/sortin
 
 ```bash
 npm run lint
-npm test
-npx playwright install
-npm run test:e2e
+npm run build
 ```
 
-The browser suite uses Chromium, Firefox and WebKit to test a production build served from a subdirectory. GitHub Actions runs lint, unit tests, the production build and the browser suite.
+GitHub Actions runs lint and verifies the production build.
 
 ## 🏗️ Project Structure
 
@@ -130,7 +128,6 @@ We welcome contributions! Please see our [Contributing Guide](docs/CONTRIBUTING.
 - How to add new sorting algorithms
 - Code style guidelines
 - Development workflow
-- Testing requirements
 
 ### Quick Algorithm Addition
 1. Implement in `src/algorithms/core/`
@@ -145,7 +142,7 @@ We welcome contributions! Please see our [Contributing Guide](docs/CONTRIBUTING.
 - **Animation**: CSS and the Web Animations API
 - **Routing**: React Router
 - **Build Tool**: Vite
-- **Code Quality**: ESLint, Node.js test runner and Playwright
+- **Code Quality**: ESLint
 
 ## 📊 Supported Algorithms (21 Total)
 

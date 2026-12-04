@@ -346,26 +346,6 @@ Each visualization step maps to specific visual states:
 - **Memory Cleanup**: Proper cleanup of animation timers
 - **Efficient Diffing**: Minimize DOM updates during animations
 
-## 🧪 Testing Strategy
-
-### Unit Testing
-- **Algorithm Core**: Test pure functions with various inputs
-- **Step Generation**: Verify correct SortStep sequences
-- **Edge Cases**: Empty arrays, single elements, duplicates
-- **Complexity Validation**: Ensure step counts match theoretical complexity
-
-### Integration Testing
-- **Registry System**: Test algorithm lookup and execution
-- **Component Integration**: Test props flow and event handling
-- **Animation Flow**: Test step progression and state transitions
-- **Routing**: Test navigation between algorithm pages
-
-### Visual Testing
-- **Cross-Browser**: Ensure consistent rendering
-- **Responsive Design**: Test on various screen sizes
-- **Animation Smoothness**: Verify 60fps performance
-- **Color Accessibility**: Test contrast ratios and color-blind support
-
 ## 🔐 Type Safety
 
 ### Strict TypeScript Configuration

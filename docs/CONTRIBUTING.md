@@ -22,9 +22,10 @@ Thank you for your interest in contributing! This guide will help you add new so
    npm run dev
    ```
 
-4. **Run tests** (when available)
+4. **Check the code and production build**
    ```bash
-   npm test
+   npm run lint
+   npm run build
    ```
 
 ## 📝 Adding New Sorting Algorithms
