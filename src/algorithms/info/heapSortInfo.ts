@@ -1,7 +1,8 @@
+import { algorithmNames } from '../catalogue';
 import type { AlgorithmInfo } from '../../types';
 
 export const heapSortInfo: AlgorithmInfo = {
-  name: 'Heap Sort',
+  name: algorithmNames['heap-sort'],
   description: "**Heap Sort** builds a max heap, then repeatedly moves its largest element to the end of the unsorted region and restores the heap. Building the heap takes linear time. Each extraction takes at most logarithmic time, giving a worst-case bound of O(n log n). The recursive version uses the call stack; iterative sift-down uses constant auxiliary space.",
   stable: false,
   inPlace: true,

@@ -178,7 +178,10 @@ const timSortSteps = (array: number[], steps: StepRecorder): void => {
   const swaps = { value: 0 };
 
   const n = workingArray.length;
-  if (n <= 1) return;
+  if (n === 1) {
+    steps.push({ type: 'set-sorted', indices: [0], array: workingArray });
+    return;
+  }
 
   // Add initial state
   steps.push({

@@ -142,7 +142,7 @@ We welcome contributions! Please see our [Contributing Guide](docs/CONTRIBUTING.
 
 - **Frontend**: React 19, TypeScript
 - **Styling**: Tailwind CSS 4
-- **Animation**: Framer Motion
+- **Animation**: CSS and the Web Animations API
 - **Routing**: React Router
 - **Build Tool**: Vite
 - **Code Quality**: ESLint, Node.js test runner and Playwright

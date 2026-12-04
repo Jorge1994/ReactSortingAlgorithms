@@ -1,0 +1,25 @@
+export const algorithmNames = {
+  'bubble-sort': 'Bubble Sort',
+  'selection-sort': 'Selection Sort',
+  'insertion-sort': 'Insertion Sort',
+  'merge-sort': 'Merge Sort',
+  'counting-sort': 'Counting Sort',
+  'radix-sort': 'Radix Sort',
+  'quick-sort': 'Quick Sort',
+  'gnome-sort': 'Gnome Sort',
+  'heap-sort': 'Heap Sort',
+  'cocktail-sort': 'Cocktail Shaker Sort',
+  'odd-even-sort': 'Odd-Even Sort',
+  'bogo-sort': 'Bogo Sort',
+  'stooge-sort': 'Stooge Sort',
+  'pancake-sort': 'Pancake Sort',
+  'shell-sort': 'Shell Sort',
+  'comb-sort': 'Comb Sort',
+  'cycle-sort': 'Cycle Sort',
+  'bitonic-sort': 'Bitonic Sort',
+  'bucket-sort': 'Bucket Sort',
+  'introsort': 'Intro Sort',
+  'tim-sort': 'Tim Sort',
+} as const;
+
+export type AlgorithmKey = keyof typeof algorithmNames;

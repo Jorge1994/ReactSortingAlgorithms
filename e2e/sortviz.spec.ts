@@ -1,5 +1,16 @@
 import { expect, test } from '@playwright/test';
 
+test('opens the catalogue anchor on a fresh page or after reloading', async ({ page }) => {
+  const catalogue = page.getByRole('heading', { name: 'Algorithm catalogue', exact: true });
+  await page.goto('./#catalogue');
+  await expect(catalogue).toBeInViewport();
+  await page.reload();
+  await expect(catalogue).toBeInViewport();
+  await catalogue.locator('..').locator('..').getByRole('link', { name: 'Visualize Bubble Sort', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Bubble Sort', level: 1 })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
 test('opens direct links and assets under the hosting subdirectory', async ({ page }) => {
   const response = await page.goto('algorithm/bubble-sort');
   expect(response?.status()).toBe(200);
@@ -15,9 +26,10 @@ test('opens direct links and assets under the hosting subdirectory', async ({ pa
     await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
   }
   expect((await page.goto('visualize/counting-sort'))?.status()).toBe(200);
-  const logo = page.getByRole('banner').getByRole('img', { name: /SortViz/ });
-  await expect(logo).toHaveAttribute('src', '/sortviz/icons/logo.png');
-  await expect.poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  const home = page.getByRole('link', { name: 'SortViz home' });
+  await expect(home).toHaveAttribute('href', '/sortviz/');
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/sortviz/icons/sortviz.svg');
+  expect((await page.request.get('/sortviz/icons/sortviz.svg')).ok()).toBe(true);
 });
 
 test('shows recoverable 404s for unknown routes and inherited object keys', async ({ page }) => {

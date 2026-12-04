@@ -17,6 +17,30 @@ const { compactSortingSteps } = await server.ssrLoadModule('/src/utils/arrayHist
 const { findSwappedPositions } = await server.ssrLoadModule('/src/utils/arrayMotion.ts');
 const { getImplementations } = await server.ssrLoadModule('/src/data/implementationsRegistry.ts');
 const { algorithmInfoRegistry } = await server.ssrLoadModule('/src/algorithms/infoRegistry.ts');
+const { generateNearlySortedArray } = await server.ssrLoadModule('/src/utils/arrayGenerator.ts');
+
+test('Cocktail Sort marks every position as final, including the center of an odd-length array', () => {
+  const steps = algorithmRegistry['cocktail-sort'].execute([5, 4, 3, 2, 1]);
+  const finalPositions = steps.filter(step => step.type === 'set-sorted').flatMap(step => step.indices);
+  assert.deepEqual(finalPositions.sort((a, b) => a - b), [0, 1, 2, 3, 4]);
+  assert.deepEqual(steps.at(-1).array, [1, 2, 3, 4, 5]);
+});
+
+test('Pancake Sort counts key comparisons only when looking for the maximum', () => {
+  const steps = algorithmRegistry['pancake-sort'].execute([3, 1, 2]);
+  assert.deepEqual(steps.at(-1).array, [1, 2, 3]);
+  assert.equal(steps.filter(step => step.type === 'compare').length, 3);
+  assert.equal(steps.at(-1).metadata.comparisons, 3);
+});
+
+test('single-element Bucket and Tim traces emit a sorted frame and empty generators stay empty', () => {
+  for (const key of ['bucket-sort', 'tim-sort']) {
+    const [frame] = algorithmRegistry[key].execute([7]);
+    assert.deepEqual(frame.array, [7]);
+    assert.equal(frame.type, 'set-sorted');
+  }
+  assert.deepEqual(generateNearlySortedArray(0), []);
+});
 
 test('Introsort heap fallback stays inside a partition starting after index zero', () => {
   const input = Array.from({ length: 49 }, (_, i) => 1 + (i * i + i * 10 + Math.floor(i / 10)) % 4);

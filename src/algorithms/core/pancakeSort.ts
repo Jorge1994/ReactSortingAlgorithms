@@ -17,14 +17,6 @@ const pancakeSortSteps = (input: number[], steps: StepRecorder): void => {
   function flip(a: number[], i: number) {
     let start = 0;
     while (start < i) {
-      // comparison highlight for visualization
-      steps.push({
-        type: 'compare',
-        indices: [start, i],
-        array: [...a],
-        metadata: { comparisons: ++comparisons, swaps, currentPhase: `Flipping: comparing indices ${start} and ${i}` }
-      });
-
       const tmp = a[start];
       a[start] = a[i];
       a[i] = tmp;
@@ -44,7 +36,7 @@ const pancakeSortSteps = (input: number[], steps: StepRecorder): void => {
 
   function findMax(a: number[], m: number) {
     let mi = 0;
-    for (let i = 0; i < m; i++) {
+    for (let i = 1; i < m; i++) {
       steps.push({
         type: 'compare',
         indices: [i, mi],

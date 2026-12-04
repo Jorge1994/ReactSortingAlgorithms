@@ -20,6 +20,7 @@ import { bucketSortInfo } from './info/bucketSortInfo';
 import { introsortInfo } from './info/introsortInfo';
 import { timSortInfo } from './info/timSortInfo';
 import type { AlgorithmInfo } from '../types/algorithmInfo';
+import type { AlgorithmKey } from './catalogue';
 
 /**
  * Centralized registry for algorithm theoretical information
@@ -47,20 +48,11 @@ export const algorithmInfoRegistry = {
   'bucket-sort': bucketSortInfo,
   'introsort': introsortInfo,
   'tim-sort': timSortInfo,
-} as const;
-
-export type AlgorithmInfoKey = keyof typeof algorithmInfoRegistry;
+} satisfies Record<AlgorithmKey, AlgorithmInfo>;
 
 /**
  * Get algorithm theoretical information by its key
  */
-export const getAlgorithmInfo = (key: AlgorithmInfoKey): AlgorithmInfo => {
+export const getAlgorithmInfo = (key: AlgorithmKey): AlgorithmInfo => {
   return algorithmInfoRegistry[key];
-};
-
-/**
- * Get all available algorithm info keys
- */
-export const getAvailableAlgorithmInfos = (): AlgorithmInfoKey[] => {
-  return Object.keys(algorithmInfoRegistry) as AlgorithmInfoKey[];
 };

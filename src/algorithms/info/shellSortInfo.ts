@@ -1,7 +1,8 @@
+import { algorithmNames } from '../catalogue';
 import type { AlgorithmInfo } from '../../types/algorithmInfo';
 
 export const shellSortInfo: AlgorithmInfo = {
-  name: 'Shell Sort',
+  name: algorithmNames['shell-sort'],
   description: '**Shell Sort** is an innovative generalization of **Insertion Sort** that overcomes the fundamental limitation of moving elements only one position at a time. Created by Donald Shell in 1959, this algorithm introduces the concept of a \'gap\' or \'increment\' sequence, allowing elements to be compared and moved across larger distances initially, then gradually reducing the gap until it becomes 1 (at which point it performs a final **Insertion Sort** pass). This approach helps move elements closer to their final positions early in the process, significantly reducing the number of shifts required compared to standard **Insertion Sort**. The choice of gap sequence dramatically affects performance - the halving sequence used here has a quadratic worst case, while some other sequences have better worst-case bounds. **Shell Sort** is particularly valuable when **Quicksort** is undesirable due to its worst-case behavior, and when constant space complexity is required.',
 
   stable: false,

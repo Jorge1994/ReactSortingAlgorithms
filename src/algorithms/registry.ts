@@ -1,3 +1,5 @@
+import type { SortingAlgorithm } from '../types';
+import type { AlgorithmKey } from './catalogue';
 import { bubbleSortAlgorithm } from './core/bubbleSort';
 import { selectionSortAlgorithm } from './core/selectionSort';
 import { insertionSort } from './core/insertionSort';
@@ -46,20 +48,13 @@ export const algorithmRegistry = {
   'bucket-sort': bucketSort,
   'introsort': introsort,
   'tim-sort': timSortAlgorithm,
-} as const;
+} satisfies Record<AlgorithmKey, SortingAlgorithm>;
 
-export type AlgorithmKey = keyof typeof algorithmRegistry;
+export type { AlgorithmKey } from './catalogue';
 
 /**
  * Get an algorithm implementation by its key
  */
 export const getAlgorithm = (key: AlgorithmKey) => {
   return algorithmRegistry[key];
-};
-
-/**
- * Get all available algorithm keys
- */
-export const getAvailableAlgorithms = (): AlgorithmKey[] => {
-  return Object.keys(algorithmRegistry) as AlgorithmKey[];
 };

@@ -1,7 +1,8 @@
+import { algorithmNames } from '../catalogue';
 import type { AlgorithmInfo } from '../../types';
 
 export const timSortInfo: AlgorithmInfo = {
-  name: 'Tim Sort',
+  name: algorithmNames['tim-sort'],
   description: "**Timsort** is a stable adaptive hybrid created by Tim Peters. It detects ordered runs, extends short runs with insertion sort, and merges neighbouring runs. CPython uses a Powersort-based merge policy, and OpenJDK uses TimSort for object arrays; primitive arrays have separate implementations. The visualizer illustrates natural runs. The copyable examples use fixed-size runs and illustrate a simpler insertion-sort/merge-sort hybrid.",
   complexity: {
     time: { 

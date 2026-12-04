@@ -1,7 +1,8 @@
+import { algorithmNames } from '../catalogue';
 import type { AlgorithmInfo } from '../../types/algorithmInfo';
 
 export const bitonicSortInfo: AlgorithmInfo = {
-  name: 'Bitonic Sort',
+  name: algorithmNames['bitonic-sort'],
   description: '**Bitonic Sort** is a fascinating sorting algorithm designed specifically for parallel processing and requires the input size to be a power of two (like 16, 32, or 64 elements). The name comes from "bitonic sequences" - arrays that first increase then decrease, or vice versa (like a mountain or valley shape). **Bitonic Sort** works by repeatedly creating and merging these bitonic sequences using a network of compare-and-swap operations. What makes this algorithm special is that it always performs the same pattern of comparisons regardless of the actual data values - this predictable behavior makes it perfect for parallel computers and hardware implementations. While its O(n log² n) complexity is slower than algorithms like **Quick Sort** for single processors, its ability to run many operations simultaneously can make it very fast on parallel systems like graphics cards (GPUs).',
   complexity: {
     time: { best: 'O(n log² n)', average: 'O(n log² n)', worst: 'O(n log² n)' },

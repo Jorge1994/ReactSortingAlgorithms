@@ -7,34 +7,7 @@ import type { SortStepDetails } from '../types';
 
 const emptySteps: SortStepDetails[] = [];
 
-export interface UseSortingAnimationReturn {
-  // State
-  array: number[];
-  steps: SortStepDetails[];
-  currentStep: number;
-  isPlaying: boolean;
-  isCompleted: boolean;
-  animationSpeed: number;
-  displayArray: number[];
-  arraySize: number;
-  sizeOptions: ReturnType<typeof getVisualizationOptions>;
-  
-  // Actions
-  generateNewArray: (type?: 'random' | 'nearly-sorted' | 'reverse') => void;
-  playAnimation: () => void;
-  pauseAnimation: () => void;
-  nextStep: () => void;
-  prevStep: () => void;
-  reset: () => void;
-  setAnimationSpeed: (speed: number) => void;
-  changeArraySize: (size: number) => void;
-  
-  // Computed values
-  canPlayNext: boolean;
-  canPlayPrev: boolean;
-}
-
-export function useSortingAnimation(currentAlgorithm: AlgorithmKey): UseSortingAnimationReturn {
+export function useSortingAnimation(currentAlgorithm: AlgorithmKey) {
   const sizeOptions = getVisualizationOptions(currentAlgorithm);
   const { defaultSize, minValue, maxValue } = sizeOptions;
   const [array, setArray] = useState<number[]>(() => {
@@ -94,7 +67,7 @@ export function useSortingAnimation(currentAlgorithm: AlgorithmKey): UseSortingA
   
   const nextStep = () => {
     if (!run) createRun();
-    else if (!isCompleted) setCurrentStep(currentStep + 1);
+    else if (currentStep < steps.length - 1) setCurrentStep(currentStep + 1);
     setIsPlaying(false);
   };
 
@@ -130,7 +103,6 @@ export function useSortingAnimation(currentAlgorithm: AlgorithmKey): UseSortingA
   const displayArray = useMemo(() => run?.readArray(currentStep) ?? array, [run, currentStep, array]);
 
   return {
-    // State
     array,
     steps,
     currentStep,
@@ -141,7 +113,6 @@ export function useSortingAnimation(currentAlgorithm: AlgorithmKey): UseSortingA
     arraySize,
     sizeOptions,
     
-    // Actions
     generateNewArray,
     playAnimation,
     pauseAnimation,
@@ -151,7 +122,6 @@ export function useSortingAnimation(currentAlgorithm: AlgorithmKey): UseSortingA
     setAnimationSpeed,
     changeArraySize,
     
-    // Computed values
     canPlayNext: !run || currentStep < steps.length - 1,
     canPlayPrev: currentStep > 0
   };

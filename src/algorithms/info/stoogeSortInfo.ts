@@ -1,7 +1,8 @@
+import { algorithmNames } from '../catalogue';
 import type { AlgorithmInfo } from '../../types/algorithmInfo';
 
 export const stoogeSortInfo: AlgorithmInfo = {
-  name: 'Stooge Sort',
+  name: algorithmNames['stooge-sort'],
   description: "**Stooge Sort** compares the ends of a segment, swaps them if needed, then recursively sorts its first two thirds, last two thirds, and first two thirds again. The overlapping calls give a running time of Θ(n^log₁.₅(3)), with exponent approximately 2.7095.",
   complexity: {
     time: { best: 'Θ(n^log₁.₅(3))', average: 'Θ(n^log₁.₅(3))', worst: 'Θ(n^log₁.₅(3))' },

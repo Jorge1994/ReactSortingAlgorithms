@@ -22,7 +22,7 @@ export const generateNearlySortedArray = (size: number, maxValue: number = 100, 
   });
   
   // Swap a few random elements to make it "nearly" sorted
-  const swaps = Math.max(1, Math.floor(size * 0.1)); // 10% of elements
+  const swaps = array.length > 1 ? Math.max(1, Math.floor(size * 0.1)) : 0;
   
   for (let i = 0; i < swaps; i++) {
     const index1 = Math.floor(Math.random() * size);

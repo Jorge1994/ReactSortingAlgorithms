@@ -1,7 +1,8 @@
+import { algorithmNames } from '../catalogue';
 import type { AlgorithmInfo } from '../../types/algorithmInfo';
 
 export const combSortInfo: AlgorithmInfo = {
-  name: 'Comb Sort',
+  name: algorithmNames['comb-sort'],
   description: "**Comb Sort** compares values separated by a gap that shrinks by a factor of about 1.3. Large gaps can move small values away from the end of the array quickly. Once the gap reaches 1, the algorithm repeats adjacent compare-and-swap passes until a full pass makes no swaps.",
   complexity: {
     time: { best: 'Θ(n log n)', average: 'O(n²)', worst: 'O(n²)' },

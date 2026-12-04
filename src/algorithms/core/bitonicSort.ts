@@ -1,5 +1,6 @@
 import { createSortingAlgorithm, type StepRecorder } from './templateAlgorithm';
 import { bitonicArraySizes } from '../visualizationOptions';
+import { bitonicSortInfo } from '../info/bitonicSortInfo';
 
 const bitonicSortFunction = (arr: number[], steps: StepRecorder): void => {
   const n = arr.length;
@@ -13,7 +14,7 @@ const bitonicSortFunction = (arr: number[], steps: StepRecorder): void => {
       metadata: {
         comparisons: 0,
         swaps: 0,
-        currentPhase: `Bitonic sort requires size ${bitonicArraySizes.join(', ')}. Received ${n}.`
+        stopReason: `Bitonic Sort accepts sizes ${bitonicArraySizes.join(', ')} in the visualizer. Received ${n}.`
       }
     });
     return;
@@ -71,23 +72,8 @@ const bitonicSortFunction = (arr: number[], steps: StepRecorder): void => {
 };
 
 export const bitonicSort = createSortingAlgorithm(
-  'Bitonic Sort',
-  'Parallel-friendly bitonic sort — only works for array sizes that are powers of two. This implementation supports sizes 16, 32 and 64.',
-  {
-    time: { best: 'O(n log^2 n)', average: 'O(n log^2 n)', worst: 'O(n log^2 n)' },
-    space: { best: 'O(1)', average: 'O(1)', worst: 'O(1)' },
-    justifications: {
-      timeComplexity: {
-        best: 'Bitonic sort performs log n stages each containing O(n log n) compare-exchange operations in this implementation, resulting in O(n log^2 n).',
-        average: 'Same as best for this data-oblivious network-based algorithm.',
-        worst: 'Same as best; bitonic is data-oblivious and stage-based.'
-      },
-      spaceComplexity: {
-        best: 'Uses constant extra memory (in-place compare-exchange).',
-        average: 'Uses constant extra memory (in-place compare-exchange).',
-        worst: 'Uses constant extra memory (in-place compare-exchange).'
-      }
-    }
-  },
+  bitonicSortInfo.name,
+  bitonicSortInfo.description,
+  bitonicSortInfo.complexity,
   bitonicSortFunction
 );

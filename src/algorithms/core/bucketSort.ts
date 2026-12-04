@@ -23,6 +23,10 @@ function bucketSortSteps(array: number[], steps: StepRecorder): void {
   let swaps = 0;
 
   if (array.length <= 1) {
+    steps.push({
+      type: 'set-sorted', indices: [0], array: workingArray,
+      metadata: { comparisons, swaps, currentPhase: 'A single value is already sorted.' },
+    });
     return;
   }
 

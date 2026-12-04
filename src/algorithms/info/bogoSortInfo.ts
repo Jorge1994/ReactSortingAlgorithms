@@ -1,7 +1,8 @@
+import { algorithmNames } from '../catalogue';
 import type { AlgorithmInfo } from "../../types/algorithmInfo";
 
 export const bogoSortInfo: AlgorithmInfo = {
-  name: "Bogo Sort",
+  name: algorithmNames['bogo-sort'],
   description: "**Bogo Sort** checks whether the array is ordered and repeatedly shuffles it until it is. With n distinct values and uniform independent shuffles, each attempt succeeds with probability 1/n!, so an initially unsorted array needs n! shuffles on average. For 10 distinct values that is 3,628,800 attempts. Duplicates increase the chance of success. The visualizer stops after 100 attempts.",
   complexity: {
     time: { best: "O(n)", average: "Θ(n·n!)", worst: "Unbounded" },

@@ -1,3 +1,4 @@
+import { algorithmNames } from '../catalogue';
 import type { AlgorithmInfo } from '../../types/algorithmInfo';
 
 /**
@@ -5,7 +6,7 @@ import type { AlgorithmInfo } from '../../types/algorithmInfo';
  * Separated from implementation to maintain clean architecture
  */
 export const bubbleSortInfo: AlgorithmInfo = {
-  name: "Bubble Sort",
+  name: algorithmNames['bubble-sort'],
   description: "**Bubble Sort** is a simple comparison-based sorting algorithm that repeatedly steps through the array, compares adjacent elements and swaps them if they are in the wrong order. The algorithm gets its name because smaller elements 'bubble' to the beginning of the array, just like air bubbles rising to the surface of water. Despite being one of the most intuitive sorting algorithms to understand and implement, it's also one of the least efficient for large datasets due to its quadratic time complexity. The algorithm is primarily used for educational purposes to introduce sorting concepts.",
   
   complexity: {

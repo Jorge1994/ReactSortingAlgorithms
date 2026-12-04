@@ -1,12 +1,12 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { algorithmInfoRegistry } from "./src/algorithms/infoRegistry";
+import { algorithmNames } from "./src/algorithms/catalogue";
 
 // Emit a physical entry for every public route so static hosts can serve deep links.
 function staticRouteEntries(): Plugin {
   const paths = ['comparison', 'glossary'];
-  for (const algorithm of Object.keys(algorithmInfoRegistry)) {
+  for (const algorithm of Object.keys(algorithmNames)) {
     paths.push(`algorithm/${algorithm}`, `visualize/${algorithm}`);
   }
   return {

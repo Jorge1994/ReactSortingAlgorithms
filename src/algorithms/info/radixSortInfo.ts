@@ -1,7 +1,8 @@
+import { algorithmNames } from '../catalogue';
 import type { AlgorithmInfo } from '../../types';
 
 export const radixSortInfo: AlgorithmInfo = {
-  name: 'Radix Sort',
+  name: algorithmNames['radix-sort'],
   description: "**LSD Radix Sort** orders non-negative integers by processing decimal digits from units to the most significant digit. Missing leading digits are treated as zeros. Each digit pass uses a stable Counting Sort, so ties preserve the order established by earlier passes. With d digits and base b, the runtime is Θ(d(n + b)); the decimal version has fixed b = 10 and takes Θ(dn).",
   stable: true,
   inPlace: false,

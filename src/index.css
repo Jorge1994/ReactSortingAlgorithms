@@ -25,35 +25,13 @@
   }
 
   :is(a, button, input, select):focus-visible {
-    outline: 2px solid #fb923c;
+    outline: 2px solid #abc9e9;
     outline-offset: 3px;
   }
 
   button:enabled {
     cursor: pointer;
   }
-}
-
-.slider {
-  --slider-thumb: linear-gradient(45deg, #3b82f6, #1d4ed8);
-}
-
-.slider::-webkit-slider-thumb {
-  appearance: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--slider-thumb);
-  box-shadow: 0 2px 8px rgb(59 130 246 / 0.3);
-}
-
-.slider::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  border: none;
-  border-radius: 50%;
-  background: var(--slider-thumb);
-  box-shadow: 0 2px 8px rgb(59 130 246 / 0.3);
 }
 
 pre[class*="language-"] {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Prism from 'prismjs';
 // Import CSS for syntax highlighting - using a better dark theme
 import 'prismjs/themes/prism-tomorrow.css';
@@ -13,6 +13,12 @@ interface CodeTabsProps {
   examples: AlgorithmImplementation[];
 }
 
+const languageDetails: Record<string, { label: string; icon: string } | undefined> = {
+  python: { label: 'Python', icon: 'python.png' },
+  java: { label: 'Java', icon: 'java.png' },
+  javascript: { label: 'JavaScript', icon: 'js.png' },
+};
+
 export function CodeTabs({ examples }: CodeTabsProps) {
   const [activeTab, setActiveTab] = useState(0);
   const [copyFeedback, setCopyFeedback] = useState<{ tab: number; status: 'copied' | 'failed' }>();
@@ -23,43 +29,6 @@ export function CodeTabs({ examples }: CodeTabsProps) {
     copyRequest.current++;
     clearTimeout(copyTimeout.current);
   }, []);
-
-  // Format language display (Title casing and special cases)
-  const formatLanguageDisplay = (language: string | undefined): string => {
-    if (!language) return '';
-    const l = language.trim().toLowerCase();
-    switch (l) {
-      case 'javascript':
-      case 'js':
-        return 'JavaScript';
-      case 'typescript':
-      case 'ts':
-        return 'TypeScript';
-      case 'python':
-        return 'Python';
-      case 'java':
-        return 'Java';
-      case 'c++':
-      case 'cpp':
-        return 'C++';
-      case 'c#':
-      case 'csharp':
-        return 'C#';
-      case 'ruby':
-        return 'Ruby';
-      case 'go':
-        return 'Go';
-      case 'rust':
-        return 'Rust';
-      default:
-        return language.charAt(0).toUpperCase() + language.slice(1);
-    }
-  };
-
-  const getLanguageIcon = (language: string): ReactNode => {
-    const filename = language.toLowerCase() === 'javascript' ? 'js' : language.toLowerCase();
-    return <img src={`${import.meta.env.BASE_URL}icons/languages/${filename}.png`} alt="" className="w-5 h-5 object-contain" />;
-  };
 
   const copyToClipboard = async (text: string, tab: number) => {
     const currentRequest = ++copyRequest.current;
@@ -87,35 +56,26 @@ export function CodeTabs({ examples }: CodeTabsProps) {
   return (
     <div className="w-full">
       {/* Tab Headers */}
-      <div className="bg-slate-800 border-b border-slate-700">
+      <div className="code-toolbar">
         <div className="flex flex-wrap items-center justify-between gap-2 p-2">
           <div className="flex min-w-0 flex-wrap gap-y-1">
-            {examples.map((example, index) => (
-              <button
-                key={example.language}
-                type="button"
-                aria-pressed={activeTab === index}
-                onClick={() => setActiveTab(index)}
-                className={`relative flex items-center gap-2 px-2 py-2 text-sm sm:px-4 font-medium transition-all duration-200 whitespace-nowrap ${
-                  activeTab === index
-                    ? 'text-orange-400 bg-slate-700 border-b-2 border-orange-400'
-                    : 'text-slate-300 hover:text-slate-200 hover:bg-slate-700/50 border-b-2 border-transparent'
-                }`}
-              >
-                {getLanguageIcon(example.language)}
-                <span>{formatLanguageDisplay(example.language)}</span>
-              </button>
-            ))}
+            {examples.map(({ language }, index) => {
+              const details = languageDetails[language.toLowerCase()];
+              return (
+                <button key={language} type="button" className="code-tab"
+                  aria-pressed={activeTab === index} onClick={() => setActiveTab(index)}>
+                  {details && <img src={`${import.meta.env.BASE_URL}icons/languages/${details.icon}`} alt="" className="object-contain" />}
+                  <span>{details?.label ?? language}</span>
+                </button>
+              );
+            })}
           </div>
 
           <button
             type="button"
             onClick={() => copyToClipboard(code, activeTab)}
-            className={`flex shrink-0 items-center gap-2 px-3 py-1.5 text-xs font-medium rounded transition-all duration-200 ${
-              copyStatus === 'copied'
-                ? 'text-green-400 bg-green-500/10 border border-green-500/20'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-700 border border-slate-600'
-            }`}
+            className="ui-button code-copy"
+            data-copied={copyStatus === 'copied' || undefined}
           >
             {copyStatus === 'copied' ? (
               <>

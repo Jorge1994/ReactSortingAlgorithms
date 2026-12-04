@@ -1,14 +1,12 @@
 import { lazy, Suspense, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { algorithmRegistry, type AlgorithmKey } from '../algorithms/registry';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { algorithmNames, type AlgorithmKey } from '../algorithms/catalogue';
 import { useSortingAnimation } from '../hooks/useSortingAnimation';
-import { ModernHeader } from './ModernHeader';
 import { ArrayVisualizer } from './ArrayVisualizer';
 import { CountingSortVisualizer } from './CountingSortVisualizer';
 import { RadixSortVisualizer } from './RadixSortVisualizer';
 import { BucketSortVisualizer } from './BucketSortVisualizer';
 import { CombinedControls } from './CombinedControls';
-import { Footer } from './Footer';
 import { NotFoundPage } from './NotFoundPage';
 
 const ImplementationSection = lazy(() => import('./ImplementationSection'));
@@ -21,7 +19,7 @@ const specializedVisualizers: Partial<Record<AlgorithmKey, typeof ArrayVisualize
 
 export default function VisualizerPage() {
   const { algorithm } = useParams<{ algorithm: string }>();
-  if (!algorithm || !Object.hasOwn(algorithmRegistry, algorithm)) return <NotFoundPage algorithm />;
+  if (!algorithm || !Object.hasOwn(algorithmNames, algorithm)) return <NotFoundPage algorithm />;
   return <AlgorithmVisualization algorithm={algorithm as AlgorithmKey} />;
 }
 
@@ -52,43 +50,46 @@ function AlgorithmVisualization({ algorithm: currentAlgorithm }: { algorithm: Al
     changeArraySize
   } = useSortingAnimation(currentAlgorithm);
 
-  const handleAlgorithmChange = (algorithmKey: AlgorithmKey) => {
-    if (algorithmKey === currentAlgorithm) reset();
-    navigate(`/visualize/${algorithmKey}`);
-  };
-
   return (
-    <div className="min-h-screen bg-slate-900">
-      <ModernHeader
-        currentAlgorithm={currentAlgorithm}
-        onAlgorithmChange={handleAlgorithmChange}
-      />
+    <main className="page-width workspace">
+      <header className="workspace-heading">
+        <div>
+          <p className="eyebrow">Sorting visualizer</p>
+          <h1 className="page-title">{algorithmNames[currentAlgorithm]}</h1>
+        </div>
+        <div className="workspace-actions">
+          <select className="ui-select algorithm-select" aria-label="Select algorithm" value={currentAlgorithm}
+            onChange={event => navigate(`/visualize/${event.target.value}`)}>
+            {Object.entries(algorithmNames).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+          </select>
+          <Link className="ui-button" to={`/algorithm/${currentAlgorithm}`}>Learn More</Link>
+        </div>
+      </header>
 
-      <main className="w-full px-2 py-4 space-y-4">
-        {/* Combined Controls - Array and Animation */}
-        <section className="bg-slate-800 rounded-lg border border-slate-700 shadow-lg">
-            <CombinedControls
-              onGenerateArray={generateNewArray}
-              arraySize={arraySize}
-              onArraySizeChange={changeArraySize}
-              minSize={sizeOptions.minSize}
-              maxSize={sizeOptions.maxSize}
-              allowedSizes={sizeOptions.allowedSizes}
-              onPlay={playAnimation}
-              onPause={pauseAnimation}
-              onNext={nextStep}
-              onPrev={prevStep}
-              onReset={reset}
-              isPlaying={isPlaying}
-              isCompleted={isCompleted}
-              canPlayNext={canPlayNext}
-              canPlayPrev={canPlayPrev}
-              animationSpeed={animationSpeed}
-              onSpeedChange={setAnimationSpeed}
-            />
-        </section>
+      <div className="workspace-grid">
+        <aside aria-label="Visualization controls">
+          <CombinedControls
+            onGenerateArray={generateNewArray}
+            arraySize={arraySize}
+            onArraySizeChange={changeArraySize}
+            minSize={sizeOptions.minSize}
+            maxSize={sizeOptions.maxSize}
+            allowedSizes={sizeOptions.allowedSizes}
+            onPlay={playAnimation}
+            onPause={pauseAnimation}
+            onNext={nextStep}
+            onPrev={prevStep}
+            onReset={reset}
+            isPlaying={isPlaying}
+            isCompleted={isCompleted}
+            canPlayNext={canPlayNext}
+            canPlayPrev={canPlayPrev}
+            animationSpeed={animationSpeed}
+            onSpeedChange={setAnimationSpeed}
+          />
+        </aside>
 
-        <section className="w-full">
+        <div className="workspace-output">
           <Visualizer
             initialArray={array}
             displayArray={displayArray}
@@ -96,22 +97,20 @@ function AlgorithmVisualization({ algorithm: currentAlgorithm }: { algorithm: Al
             currentStep={currentStep}
             animationSpeed={animationSpeed}
           />
-        </section>
 
-        <details
-          className="mx-4 mt-12 max-w-4xl rounded-lg border border-slate-700 bg-slate-800"
-          onToggle={event => setShowImplementations(event.currentTarget.open)}
-        >
-          <summary className="cursor-pointer px-6 py-4 text-xl font-semibold text-slate-100">Implementations</summary>
-          {showImplementations && (
-            <Suspense fallback={<p role="status" className="px-6 pb-4 text-slate-300">Loading implementations…</p>}>
-              <ImplementationSection key={currentAlgorithm} currentAlgorithm={currentAlgorithm} />
-            </Suspense>
-          )}
-        </details>
-      </main>
-
-      <Footer />
-    </div>
+          <details
+            className="panel implementation-panel"
+            onToggle={event => setShowImplementations(event.currentTarget.open)}
+          >
+            <summary>Implementations</summary>
+            {showImplementations && (
+              <Suspense fallback={<p role="status" className="p-4 text-slate-300">Loading implementations…</p>}>
+                <ImplementationSection key={currentAlgorithm} currentAlgorithm={currentAlgorithm} />
+              </Suspense>
+            )}
+          </details>
+        </div>
+      </div>
+    </main>
   );
 }

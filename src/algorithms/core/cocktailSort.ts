@@ -41,13 +41,7 @@ const cocktailSortFunction = (arr: number[], steps: StepRecorder): void => {
     steps.push({ type: 'set-sorted', indices: [right], array: [...array], metadata: { comparisons, swaps, currentPhase: `Element at index ${right} is in final position` } });
     right--;
 
-    if (!swapped) {
-      // If no swaps in forward pass, mark remaining as sorted and finish
-      for (let k = left; k <= right; k++) {
-        steps.push({ type: 'set-sorted', indices: [k], array: [...array], metadata: { comparisons, swaps, currentPhase: 'Array sorted (early termination after forward pass)' } });
-      }
-      break;
-    }
+    if (!swapped) break;
 
     swapped = false;
 
@@ -76,28 +70,14 @@ const cocktailSortFunction = (arr: number[], steps: StepRecorder): void => {
     steps.push({ type: 'set-sorted', indices: [left], array: [...array], metadata: { comparisons, swaps, currentPhase: `Element at index ${left} is in final position` } });
     left++;
 
-    if (!swapped) {
-      // If no swaps in backward pass, mark remaining as sorted and finish
-      for (let k = left; k <= right; k++) {
-        steps.push({ type: 'set-sorted', indices: [k], array: [...array], metadata: { comparisons, swaps, currentPhase: 'Array sorted (early termination after backward pass)' } });
-      }
-      break;
-    }
+    if (!swapped) break;
   }
 
-  // Ensure any unmarked positions are set as sorted and append execution time
-  const endTime = performance.now();
-  const executionTime = endTime - startTime;
-
-  if (!steps.last) {
-    // Empty or single-element array - mark if needed
-    if (array.length > 0) {
-      steps.push({ type: 'set-sorted', indices: [0], array: [...array], metadata: { comparisons, swaps, currentPhase: 'Single element or empty array', executionTime } });
-    }
-  } else {
-    if (steps.last.metadata) {
-      steps.last.metadata.executionTime = executionTime;
-    }
+  for (let index = left; index <= right; index++) {
+    steps.push({ type: 'set-sorted', indices: [index], array: [...array], metadata: { comparisons, swaps } });
+  }
+  if (steps.last?.metadata) {
+    steps.last.metadata.executionTime = performance.now() - startTime;
   }
 };
 

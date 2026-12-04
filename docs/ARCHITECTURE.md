@@ -51,7 +51,7 @@ The project follows a **Clean Architecture** pattern with strict separation of c
 **Purpose**: React UI components for visualization and interaction
 - **Visualizers**: `ArrayVisualizer.tsx`, `CountingSortVisualizer.tsx`, `RadixSortVisualizer.tsx`, `BucketSortVisualizer.tsx`
 - **Controls**: `CombinedControls.tsx`
-- **Layout**: `ModernHeader.tsx`, `Footer.tsx`, `LandingPage.tsx`
+- **Layout**: `SiteHeader.tsx`, `Footer.tsx`, `LandingPage.tsx`
 - **Educational**: `AlgorithmDetailsPage.tsx`, `ComparisonPage.tsx`, `GlossaryPage.tsx`
 - **Common**: `ColorLegend.tsx`, `StatisticsPanel.tsx`, `VisualizerTemplate.tsx`
 
