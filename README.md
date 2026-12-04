@@ -180,7 +180,7 @@ This tool is designed for:
 
 ## 📄 License
 
-This project is open source. See [LICENSE](LICENSE) for details.
+This project is available under the [MIT License](LICENSE).
 
 ## 🙏 Acknowledgments
 
